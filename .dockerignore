@@ -1,0 +1,30 @@
+# Контекст збірки — корінь монорепо. Патерни з **/ діють на будь-якій глибині.
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+**/*.tsbuildinfo
+**/playwright-report
+**/test-results
+apps/api/src/generated
+apps/api/data
+
+# Секрети та локальні БД ніколи не потрапляють в образ
+**/.env
+**/.env.*
+!.env.example
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.pem
+**/*.key
+
+# Git, редактори, CI
+.git
+.github
+.husky
+.vscode
+.idea
+.verify
+**/*.log
+**/.e2e-state

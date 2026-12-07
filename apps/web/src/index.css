@@ -1,0 +1,302 @@
+@import 'tailwindcss';
+/* Класи спільних компонентів (packages/ui) теж мають потрапити в CSS. */
+@source '../../../packages/ui/src';
+/* Шрифти лежать локально: CSP дозволяє лише font-src 'self'. */
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/caveat';
+
+/*
+ * Тема «підпільний зін» лише для сайту. Спільні компоненти (@yet-to-be/ui) пишуть класи
+ * slate/indigo/white, тому тут перевизначено самі кольори: так адмінка лишається без змін.
+ * Увага: у сайті `white` — це темна поверхня, `slate-900` — паперовий текст, `indigo` — лайм.
+ */
+@theme {
+  --color-ink: #0e0d10;
+  --color-paper: #efeae0;
+  --color-lime: #d4ff3a;
+  --color-pink: #ff3d8b;
+  --color-flame: #ff4a1c;
+
+  --color-white: #17161a;
+  --color-slate-50: #0e0d10;
+  --color-slate-100: #232127;
+  --color-slate-200: #34313a;
+  --color-slate-300: #4d4955;
+  --color-slate-500: #918d89;
+  --color-slate-600: #a9a59e;
+  --color-slate-700: #c3beb6;
+  --color-slate-800: #dbd6cd;
+  --color-slate-900: #efeae0;
+  --color-indigo-100: #2c3313;
+  --color-indigo-600: #d4ff3a;
+  --color-indigo-700: #d4ff3a;
+  --color-indigo-800: #e2ff7a;
+  --color-indigo-900: #d4ff3a;
+  --color-emerald-100: #2c3313;
+  --color-emerald-700: #d4ff3a;
+  --color-emerald-900: #d4ff3a;
+  --color-red-50: #33121f;
+  --color-red-600: #ff3d8b;
+  --color-red-700: #ff4a1c;
+  --color-red-800: #ff8ab8;
+
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Montserrat Variable', 'Arial Black', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-hand: 'Caveat Variable', cursive;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink text-paper antialiased;
+    /* Чорна «технічна» сітка 24 px і легке зерно поверх неї. */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.94 0 0 0 0 0.92 0 0 0 0 0.88 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(rgb(239 234 224 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(239 234 224 / 0.07) 1px, transparent 1px);
+    background-size:
+      160px 160px,
+      24px 24px,
+      24px 24px;
+  }
+  h1,
+  h2 {
+    @apply font-display uppercase;
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    font-weight: 900 !important;
+  }
+  label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  /* Картка в сітці не розпирає екран довгим текстом (типовий min-width: auto). */
+  .grid > * {
+    min-width: 0;
+  }
+  :focus-visible {
+    @apply outline-lime outline-2 outline-offset-2;
+  }
+}
+
+/* Кнопки спільних компонентів — пігулки капсом; головна кнопка з рожевою тінню. */
+:is(button, a).rounded-md {
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+:is(button, a).rounded-md.bg-indigo-700 {
+  box-shadow: 0 4px 0 var(--color-pink);
+}
+
+/* ---------- Декор із прототипу ---------- */
+.barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-ink) 0 2px,
+    transparent 2px 3px,
+    var(--color-ink) 3px 4px,
+    transparent 4px 7px,
+    var(--color-ink) 7px 10px,
+    transparent 10px 12px
+  );
+}
+/* Півкруглі вирізи квитка на лінії корінця (84px). */
+.ticket-cut {
+  mask:
+    radial-gradient(circle 11px at 84px 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at 84px 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+/* Рваний край: знизу — флаєр, зверху — шторка. */
+.torn-bottom {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 3px),
+    95% calc(100% - 6px),
+    91% calc(100% - 1px),
+    86% calc(100% - 5px),
+    82% calc(100% - 2px),
+    77% calc(100% - 7px),
+    73% calc(100% - 3px),
+    68% calc(100% - 5px),
+    64% 100%,
+    59% calc(100% - 4px),
+    55% calc(100% - 1px),
+    50% calc(100% - 6px),
+    45% calc(100% - 2px),
+    41% calc(100% - 5px),
+    36% 100%,
+    32% calc(100% - 7px),
+    27% calc(100% - 3px),
+    23% calc(100% - 5px),
+    18% calc(100% - 1px),
+    14% calc(100% - 6px),
+    9% calc(100% - 2px),
+    5% calc(100% - 5px),
+    0 calc(100% - 1px)
+  );
+}
+.torn-top {
+  clip-path: polygon(
+    0 3px,
+    5% 6px,
+    9% 1px,
+    14% 5px,
+    18% 2px,
+    23% 7px,
+    27% 3px,
+    32% 5px,
+    36% 0,
+    41% 4px,
+    45% 1px,
+    50% 6px,
+    55% 2px,
+    59% 5px,
+    64% 0,
+    68% 7px,
+    73% 3px,
+    77% 5px,
+    82% 1px,
+    86% 6px,
+    91% 2px,
+    95% 5px,
+    100% 1px,
+    100% 100%,
+    0 100%
+  );
+}
+/* Діагональні смужки браслета. */
+.stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(14 13 16 / 0.07) 0 6px,
+    transparent 6px 12px
+  );
+}
+/* Тонка прокрутка рядів пігулок без смуги. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Форми «зін»: перекривають класи спільних полів із @yet-to-be/ui. */
+.zine-form label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(239 234 224 / 0.7);
+}
+.zine-form :is(input, select, textarea) {
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid rgb(239 234 224 / 0.2);
+  border-radius: 12px;
+  background: rgb(239 234 224 / 0.04);
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  text-transform: none;
+}
+.zine-form select option {
+  background: var(--color-ink);
+}
+.zine-form :is(input, select, textarea):focus {
+  border-color: var(--color-lime);
+}
+.zine-form [aria-invalid='true'] {
+  border-color: var(--color-pink);
+}
+.zine-form input[type='file'] {
+  width: 1px;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+}
+/* Та сама форма на паперовій шторці. */
+.zine-paper label {
+  color: rgb(14 13 16 / 0.7);
+}
+.zine-paper :is(input, select, textarea) {
+  border: 2px solid var(--color-ink);
+  background: transparent;
+}
+.zine-paper :is(input, select, textarea):focus {
+  border-color: var(--color-ink);
+}
+/* Тост із прототипу: лаймова наліпка внизу, над меню й панеллю дій; натискань не перехоплює. */
+.toast-stack {
+  inset: auto 16px 6.5rem;
+  margin-inline: auto;
+  max-width: 28rem;
+  pointer-events: none;
+}
+@media (min-width: 48rem) {
+  .toast-stack {
+    bottom: 1.5rem;
+  }
+}
+
+/* Анімації з дизайн-системи. «left», а не «transform»: інакше закріплені панелі стрибають. */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    left: 16px;
+  }
+  to {
+    opacity: 1;
+    left: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen-in {
+    position: relative;
+    animation: screen-in 200ms ease-out;
+  }
+  .sheet-in {
+    animation: sheet-in 250ms ease-out;
+  }
+  .toast-stack > p {
+    animation: toast-in 200ms ease-out;
+  }
+  button:not(:disabled, .no-press):active {
+    scale: 0.97;
+  }
+}
+.toast-stack > p {
+  transform: rotate(-1deg);
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  background: var(--color-lime);
+  box-shadow: 4px 4px 0 var(--color-pink);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.toast-stack > p[data-kind='error'] {
+  background: var(--color-pink);
+  box-shadow: 4px 4px 0 var(--color-paper);
+}

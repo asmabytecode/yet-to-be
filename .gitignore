@@ -1,0 +1,48 @@
+# dependencies / build
+node_modules
+dist
+coverage
+.turbo
+*.tsbuildinfo
+
+# secrets — НІКОЛИ не комітити
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+certs/
+
+# local database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+apps/api/data/*
+!apps/api/data/.gitkeep
+
+# generated
+apps/api/src/generated
+
+# tests
+playwright-report
+test-results
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.log
+
+# локальні логи перевірок
+.verify/
+
+# E2E: облікові дані тестового власника/адмінів між запусками
+.e2e-state
+vercel-dist/
+.vercel/
