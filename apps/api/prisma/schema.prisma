@@ -482,6 +482,21 @@ model Notification {
   @@map("notifications")
 }
 
+/// Підписка браузера на push. Діє, доки жива сесія, з якої її увімкнули.
+model PushSubscription {
+  id                    String   @id @default(uuid())
+  userId                String
+  sessionFamilyId       String
+  /// SHA-256 від адреси push-служби: пошук і унікальність
+  endpointHash          String   @unique
+  /// AES-256-GCM: адреса й ключі пристрою
+  subscriptionEncrypted String
+  createdAt             DateTime @default(now())
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
 /// Спільний лічильник частоти запитів для Vercel (копії функції не мають спільної пам'яті)
 model RateLimit {
   key          String @id

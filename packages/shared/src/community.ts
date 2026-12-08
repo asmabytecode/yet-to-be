@@ -296,3 +296,41 @@ export type SendNotificationInput = z.infer<typeof sendNotificationSchema>;
 
 export const sendNotificationResultSchema = z.object({ recipients: z.number().int() });
 export type SendNotificationResult = z.infer<typeof sendNotificationResultSchema>;
+
+// ---- Push-сповіщення ----
+
+/**
+ * Лише служби браузерів: сервер сам надсилає запит на цю адресу, тож довільна відкрила б SSRF.
+ */
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/,
+  /\.push\.services\.mozilla\.com$/,
+  /\.notify\.windows\.com$/,
+  /^web\.push\.apple\.com$/,
+];
+
+// Хост — лише літери, цифри, крапки й дефіси, одразу після нього «/»: без порту, логіна чи «\».
+const ENDPOINT = /^https:\/\/([a-z0-9.-]+)\/[!-~]*$/;
+
+export const pushEndpointSchema = z
+  .string()
+  .max(1000)
+  .refine((value) => {
+    const host = ENDPOINT.exec(value)?.[1];
+    return host !== undefined && PUSH_HOSTS.some((allowed) => allowed.test(host));
+  }, 'unknown push service');
+
+const base64Url = z.string().regex(/^[A-Za-z0-9_-]+={0,2}$/);
+
+export const pushSubscribeSchema = z.strictObject({
+  endpoint: pushEndpointSchema,
+  keys: z.strictObject({ p256dh: base64Url.length(87), auth: base64Url.min(22).max(24) }),
+});
+export type PushSubscribeInput = z.infer<typeof pushSubscribeSchema>;
+
+export const pushUnsubscribeSchema = z.strictObject({ endpoint: pushEndpointSchema });
+export type PushUnsubscribeInput = z.infer<typeof pushUnsubscribeSchema>;
+
+/** publicKey = null: push на цьому сервері не налаштований. */
+export const pushConfigSchema = z.object({ publicKey: z.string().nullable() });
+export type PushConfig = z.infer<typeof pushConfigSchema>;

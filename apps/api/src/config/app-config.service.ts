@@ -75,6 +75,17 @@ export class AppConfigService {
     };
   }
 
+  /** null — push вимкнено. */
+  get push() {
+    const publicKey = this.config.get('VAPID_PUBLIC_KEY', { infer: true });
+    const privateKey = this.config.get('VAPID_PRIVATE_KEY', { infer: true });
+    if (publicKey === undefined || privateKey === undefined) return null;
+    const appUrl = this.config.get('APP_URL', { infer: true });
+    // Підпис вимагає https: або mailto: — локально по http підставляємо адресу-заглушку.
+    const subject = appUrl.startsWith('https:') ? appUrl : 'mailto:push@localhost.invalid';
+    return { publicKey, privateKey, subject };
+  }
+
   get media() {
     const get = <K extends keyof Env>(key: K): Env[K] => this.config.get(key, { infer: true });
     return {

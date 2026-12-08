@@ -5,12 +5,23 @@
 //   pnpm secrets:generate          -> .env
 //   pnpm secrets:generate --ci     -> .env.test (разом із тестовими значеннями Google)
 
-import { randomBytes } from 'node:crypto';
+import { createECDH, randomBytes } from 'node:crypto';
 import { closeSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const b64 = (bytes) => randomBytes(bytes).toString('base64');
+
+/** Пара ключів VAPID (P-256) для push-сповіщень. */
+export function vapidKeys() {
+  const ecdh = createECDH('prime256v1');
+  ecdh.generateKeys();
+  const privateKey = Buffer.concat([Buffer.alloc(32), ecdh.getPrivateKey()]).subarray(-32);
+  return {
+    VAPID_PUBLIC_KEY: ecdh.getPublicKey().toString('base64url'),
+    VAPID_PRIVATE_KEY: privateKey.toString('base64url'),
+  };
+}
 
 const GENERATORS = {
   JWT_ACCESS_SECRET: () => b64(64),
@@ -30,12 +41,15 @@ const CI_GENERATORS = {
 
 /** Повертає вміст .env: у рядках із плейсхолдерами значення замінені на згенеровані. */
 export function generateEnvContent(exampleText, { ci = false } = {}) {
+  // Обидва ключі — з однієї пари.
+  const vapid = vapidKeys();
   return exampleText
     .split(/\r?\n/)
     .map((line) => {
       const match = /^([A-Z0-9_]+)=(.*)$/.exec(line);
       if (!match) return line;
       const name = match[1];
+      if (Object.hasOwn(vapid, name)) return `${name}=${vapid[name]}`;
       const generate = GENERATORS[name] ?? (ci ? CI_GENERATORS[name] : undefined);
       return generate ? `${name}=${generate()}` : line;
     })

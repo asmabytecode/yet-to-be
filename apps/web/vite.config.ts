@@ -1,10 +1,45 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { defineConfig, type Plugin } from 'vite';
+
+/** Складає sw.js зі списком файлів цієї збірки: без нього сайт не відкрився б офлайн. */
+function serviceWorker(): Plugin {
+  return {
+    name: 'yet-to-be:service-worker',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const files = [
+        '/index.html',
+        '/manifest.webmanifest',
+        '/favicon.ico',
+        '/icons/icon.svg',
+        '/icons/icon-192.png',
+        ...Object.keys(bundle)
+          .filter((name) => name.startsWith('assets/'))
+          .map((name) => `/${name}`),
+      ];
+      const source = readFileSync(new URL('./sw/sw.js', import.meta.url), 'utf8');
+      const version = createHash('sha256')
+        .update(source + files.join())
+        .digest('hex')
+        .slice(0, 12);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: source
+          .replace('__VERSION__', version)
+          .replace('self.__FILES__', JSON.stringify(files)),
+      });
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorker()],
   // Лише VITE_PUBLIC_* потрапляє у бандл. Секретів на фронті не буває.
   // .env лежить у корені монорепо; Vite однаково експонує лише VITE_PUBLIC_*
   envDir: '../../',

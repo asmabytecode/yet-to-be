@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Sheet } from '../../shared/ui/sheet';
+import { disablePush } from '../../shared/lib/push';
 import { useToast } from '../../shared/ui/toast';
 import { btnLime, btnOutline } from '../../shared/ui/zine';
 import { clearDraft } from '../ideas/draft-store';
@@ -20,7 +21,11 @@ export function useLogout() {
     setOpen(false);
   };
   const logout = useMutation({
-    mutationFn: authApi.logout,
+    // Спершу відписати пристрій, поки сесія ще є; збій не заважає виходу.
+    mutationFn: async () => {
+      await disablePush().catch(() => undefined);
+      await authApi.logout();
+    },
     // Навіть якщо сервер недоступний, локально сесію закінчуємо: cookie все одно протухне.
     onSettled: () => {
       close();

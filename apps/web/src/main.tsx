@@ -15,6 +15,11 @@ if (!rootElement) {
 const client = createQueryClient();
 const router = createBrowserRouter(routes);
 
+// Лише у зібраному сайті: у dev кеш заважав би розробці.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/sw.js');
+}
+
 createRoot(rootElement).render(
   <StrictMode>
     <AppProviders client={client} router={router} />

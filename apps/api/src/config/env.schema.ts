@@ -85,6 +85,22 @@ export const envSchema = z
     GOOGLE_CLIENT_SECRET: z.string().min(1),
     GOOGLE_CALLBACK_URL: z.url(),
 
+    // ---- Push-сповіщення: без обох ключів вимкнені ----
+    VAPID_PUBLIC_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{87}$/, 'must be a VAPID public key')
+        .optional(),
+    ),
+    VAPID_PRIVATE_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{43}$/, 'must be a VAPID private key')
+        .optional(),
+    ),
+
     // ---- Медіа (Етап 14.6) ----
     /** memory — лише для тестів і розробки без MinIO; у production — тільки s3. */
     STORAGE_DRIVER: z.enum(['s3', 'memory']).default('memory'),
@@ -139,6 +155,14 @@ export const envSchema = z
         code: 'custom',
         path: ['TURSO_AUTH_TOKEN'],
         message: 'is required for a libsql:// database',
+      });
+    }
+
+    if ((env.VAPID_PUBLIC_KEY === undefined) !== (env.VAPID_PRIVATE_KEY === undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['VAPID_PRIVATE_KEY'],
+        message: 'VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set together',
       });
     }
 

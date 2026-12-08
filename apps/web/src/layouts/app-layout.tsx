@@ -1,10 +1,11 @@
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useLogout } from '../features/auth/use-logout';
 import { useIsTeamMember, useSession } from '../features/auth/use-session';
 import { LoginSheet } from '../features/ideas/login-sheet';
 import { cn } from '../shared/lib/cn';
+import { syncPush } from '../shared/lib/push';
 import { Button } from '../shared/ui/button';
 import { NavIcon, type NavIconName } from './nav-icon';
 
@@ -74,6 +75,11 @@ export function AppLayout() {
   const detail = /^\/(ideas|events)\/./.test(pathname);
 
   const logout = useLogout();
+
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId !== undefined) void syncPush(userId).catch(() => undefined);
+  }, [userId]);
 
   return (
     <div className="min-h-screen overflow-x-clip pb-28 md:pb-0">

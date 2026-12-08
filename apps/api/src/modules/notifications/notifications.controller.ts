@@ -1,9 +1,26 @@
-import { Body, Get, HttpCode, Inject, Param, Post, Query, Req, Controller } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
 import {
   type ListResponse,
   type NotificationDto,
   type PaginationQuery,
   paginationQuerySchema,
+  type PushConfig,
+  type PushSubscribeInput,
+  pushSubscribeSchema,
+  type PushUnsubscribeInput,
+  pushUnsubscribeSchema,
   type SendNotificationInput,
   type SendNotificationResult,
   sendNotificationSchema,
@@ -16,6 +33,7 @@ import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { AdminController } from '../../platform/admin-controller';
 import { CurrentAccess, RequirePermission, RequireStepUp } from '../../platform/require-permission';
 import { NotificationsService } from './notifications.service';
+import { PushService } from './push.service';
 
 const idSchema = z.uuid();
 
@@ -38,6 +56,34 @@ export class MyNotificationsController {
     @Param('id', new ZodValidationPipe(idSchema)) id: string,
   ): Promise<void> {
     await this.notifications.markRead(user.id, id);
+  }
+}
+
+@Controller('users/me/push')
+export class MyPushController {
+  constructor(@Inject(PushService) private readonly push: PushService) {}
+
+  @Get()
+  config(): PushConfig {
+    return this.push.publicConfig();
+  }
+
+  @Put()
+  @HttpCode(204)
+  async subscribe(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(pushSubscribeSchema)) input: PushSubscribeInput,
+  ): Promise<void> {
+    await this.push.subscribe(user.id, user.sessionId, input);
+  }
+
+  @Delete()
+  @HttpCode(204)
+  async unsubscribe(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(pushUnsubscribeSchema)) input: PushUnsubscribeInput,
+  ): Promise<void> {
+    await this.push.unsubscribe(user.id, input.endpoint);
   }
 }
 

@@ -5,13 +5,15 @@ import { AuditModule } from '../audit';
 import {
   AdminNotificationsController,
   MyNotificationsController,
+  MyPushController,
 } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
+import { PushService } from './push.service';
 
 @Module({
   imports: [DatabaseModule, CryptoModule, AuditModule],
-  controllers: [MyNotificationsController, AdminNotificationsController],
-  providers: [NotificationsService],
+  controllers: [MyNotificationsController, MyPushController, AdminNotificationsController],
+  providers: [NotificationsService, PushService],
   exports: [NotificationsService],
 })
 export class NotificationsModule {}

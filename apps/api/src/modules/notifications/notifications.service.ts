@@ -16,6 +16,7 @@ import { HashingService } from '../../infra/crypto/hashing.service';
 import { CLOCK, type Clock } from '../../platform/clock';
 import { pageArgs, toPage } from '../../platform/pagination';
 import { ADMIN_AUDIT, AuditService } from '../audit';
+import { PushService } from './push.service';
 
 export interface NewNotification {
   kind: NotificationKind;
@@ -43,6 +44,7 @@ export class NotificationsService {
     @Inject(HashingService) private readonly hashing: HashingService,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(PushService) private readonly push: PushService,
   ) {}
 
   async notify(userIds: readonly string[], notification: NewNotification): Promise<void> {
@@ -52,6 +54,7 @@ export class NotificationsService {
         data: unique.slice(start, start + BATCH).map((userId) => ({ userId, ...notification })),
       });
     }
+    this.push.enqueue(unique, notification);
   }
 
   async listMine(userId: string, query: PaginationQuery): Promise<ListResponse<NotificationDto>> {
