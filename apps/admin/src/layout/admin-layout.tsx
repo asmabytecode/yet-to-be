@@ -12,8 +12,10 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
-      <aside className="bg-slate-900 p-4 text-slate-100">
-        <p className="mb-2 text-sm font-semibold md:mb-6">{t('app.title')}</p>
+      <aside className="border-b border-slate-200 bg-white p-4 md:border-r md:border-b-0">
+        <p className="font-display text-lime mb-2 text-base font-black uppercase md:mb-6">
+          {t('app.title')}
+        </p>
         <nav aria-label={t('app.title')}>
           <ul className="-mx-1 flex gap-1 overflow-x-auto p-1 md:mx-0 md:block md:space-y-1 md:p-0">
             {sections.map((section) => (
@@ -23,8 +25,8 @@ export function AdminLayout() {
                   end={section.path === '/'}
                   className={({ isActive }) =>
                     cn(
-                      'block rounded px-3 py-2 text-sm whitespace-nowrap',
-                      isActive ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-800',
+                      'block rounded-xl px-3 py-2 font-mono text-xs font-bold tracking-wide whitespace-nowrap uppercase',
+                      isActive ? 'bg-lime text-ink' : 'text-slate-700 hover:bg-slate-100',
                     )
                   }
                 >

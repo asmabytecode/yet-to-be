@@ -1,20 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { IDEA_STATUS_LABELS, RESOURCE_LABELS, type UserDto } from '@yet-to-be/shared';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { errorMessage } from '../../shared/api/errors';
 import { ago } from '../../shared/lib/ago';
 import { KYIV } from '../../shared/lib/kyiv-time';
-import { SESSION_KEY } from '../../shared/api/query-client';
 import { Doodle, Section, StatPill } from '../../shared/ui/decor';
 import { Icon } from '../../shared/ui/icons';
-import { useToast } from '../../shared/ui/toast';
 import { communityApi } from '../community/api';
-import { CityPicker } from '../community/city-picker';
-import { COMMUNITY_KEY, useCities, useCommunityState } from '../community/hooks';
+import { COMMUNITY_KEY, useCommunityState, useLviv } from '../community/hooks';
 import { IdeaRow } from '../ideas/idea-row';
-import { profileApi } from './api';
 
 /** «29 лист., 19:00» за київським часом. */
 const shortDate = (iso: string) =>
@@ -29,25 +23,10 @@ const shortDate = (iso: string) =>
 /** Екран 15 «Профіль»: бейдж на шнурку, ініціативи, пропозиції допомоги, налаштування. */
 export function ZineBadge({ user, children }: { user: UserDto; children?: React.ReactNode }) {
   const { t } = useTranslation();
-  const toast = useToast();
-  const client = useQueryClient();
-  const cities = useCities().data ?? [];
+  const city = useLviv();
   const { data: state } = useCommunityState();
   const ideas = useQuery({ queryKey: [COMMUNITY_KEY, 'my-ideas'], queryFn: communityApi.myIdeas });
   const offers = useQuery({ queryKey: [COMMUNITY_KEY, 'offers'], queryFn: communityApi.myOffers });
-  const [picking, setPicking] = useState(false);
-  const city = cities.find((item) => item.id === user.cityId);
-  const saveCity = useMutation({
-    mutationFn: (cityId: string | null) => profileApi.update({ cityId }),
-    onSuccess: (dto) => {
-      client.setQueryData(SESSION_KEY, dto);
-      const name = cities.find((item) => item.id === dto.cityId)?.name ?? t('ideas.allCities');
-      toast.success(t('ideas.cityToast', { city: name }));
-    },
-    onError: (error) => {
-      toast.error(errorMessage(error));
-    },
-  });
   const mine = ideas.data ?? [];
   const helps = offers.data ?? [];
 
@@ -177,18 +156,6 @@ export function ZineBadge({ user, children }: { user: UserDto; children?: React.
       )}
 
       <Section>{t('badge.settings')}</Section>
-      <button
-        type="button"
-        className={row}
-        onClick={() => {
-          setPicking(true);
-        }}
-      >
-        {t('ideas.city')}
-        <span className={value}>
-          {city?.name ?? t('badge.noCity')} <span aria-hidden="true">→</span>
-        </span>
-      </button>
       <Link to="/notifications" className={row}>
         {t('notifications.title')}
         <span aria-hidden="true" className={value}>
@@ -202,19 +169,6 @@ export function ZineBadge({ user, children }: { user: UserDto; children?: React.
         </span>
       </Link>
       {children}
-      {picking ? (
-        <CityPicker
-          cities={cities}
-          selected={user.cityId ?? 'all'}
-          onClose={() => {
-            setPicking(false);
-          }}
-          onPick={(id) => {
-            saveCity.mutate(id === 'all' ? null : id);
-            setPicking(false);
-          }}
-        />
-      ) : null}
     </div>
   );
 }

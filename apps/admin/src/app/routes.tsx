@@ -113,11 +113,6 @@ export const routes: RouteObject[] = [
             async () => (await import('../pages/offers-page')).OffersPage,
           ),
           page(
-            '/cities',
-            ['cities:manage'],
-            async () => (await import('../pages/cities-page')).CitiesPage,
-          ),
-          page(
             '/notifications',
             ['notifications:send'],
             async () => (await import('../pages/send-notification-page')).SendNotificationPage,

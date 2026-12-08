@@ -42,9 +42,6 @@ export function useExploreFilters() {
   };
 }
 
-/** Дата у верхівці задана власником проєкту, а не сьогоднішня. */
-const HEADER_DATE = '14.11';
-
 /** Спільна верхівка «Огляду»: місто, дзвіночок, вкладки з лічильниками, пошук, категорії. */
 export function ExploreHeader({
   tab,
@@ -95,10 +92,6 @@ export function ExploreHeader({
             : (cities.find((item) => item.id === city)?.name ?? t('ideas.allCities'))}
           {cities.length === 1 ? null : <Icon name="down" size={14} />}
         </button>
-        <span className="text-paper/50 text-center font-mono text-[10px] uppercase">
-          {HEADER_DATE}
-          {counts ? ` · ${t('ideas.total', { count: counts.ideas + counts.events })}` : ''}
-        </span>
         <Link
           to="/notifications"
           aria-label={t('notifications.title')}

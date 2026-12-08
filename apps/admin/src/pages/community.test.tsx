@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import type { AdminIdeaDetailDto, AdminOfferDto, CityDto } from '@yet-to-be/shared';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { access, API, apiError, mockAdmin, OWNER, renderAdmin } from '../test/render-admin';
+import { access, API, mockAdmin, OWNER, renderAdmin } from '../test/render-admin';
 import { server } from '../test/server';
 
 const KYIV: CityDto = { id: '00000000-0000-4000-8000-000000000101', name: 'Київ' };
@@ -162,46 +162,11 @@ describe('пропозиції допомоги', () => {
   });
 });
 
-describe('міста', () => {
-  it('додає, перейменовує та пояснює, чому не вдалося видалити', async () => {
-    mockAdmin(OWNER);
-    let cities = [KYIV];
-    server.use(
-      http.get(`*${API}/admin/cities`, () => HttpResponse.json(cities)),
-      http.post(`*${API}/admin/cities`, async ({ request }) => {
-        const { name } = (await request.json()) as { name: string };
-        const city = { id: '2', name };
-        cities = [...cities, city];
-        return HttpResponse.json(city, { status: 201 });
-      }),
-      http.patch(`*${API}/admin/cities/2`, async ({ request }) => {
-        const { name } = (await request.json()) as { name: string };
-        cities = [KYIV, { id: '2', name }];
-        return HttpResponse.json({ id: '2', name });
-      }),
-      http.delete(`*${API}/admin/cities/:id`, () => apiError(409, 'CONFLICT')),
-    );
-    const { user } = renderAdmin('/cities');
-    await screen.findByText('Київ');
-    await user.click(screen.getByRole('button', { name: 'Додати' }));
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Нове місто'), 'Суми');
-    await user.click(screen.getByRole('button', { name: 'Додати' }));
-    await user.click(await screen.findByRole('button', { name: 'Перейменувати Суми' }));
-    await user.type(screen.getByLabelText('Назва міста'), ' Нові');
-    await user.click(screen.getByRole('button', { name: 'Зберегти' }));
-    await user.click(await screen.findByRole('button', { name: 'Видалити Суми Нові' }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Видалити' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('уже існує');
-  });
-});
-
 describe('сповіщення', () => {
   it('перевіряє поля, питає підтвердження та показує кількість отримувачів', async () => {
     mockAdmin(OWNER);
     let sent: unknown;
     server.use(
-      http.get(`*${API}/cities`, () => HttpResponse.json([KYIV])),
       http.post(`*${API}/admin/notifications`, async ({ request }) => {
         sent = await request.json();
         return HttpResponse.json({ recipients: 5 });
@@ -218,13 +183,12 @@ describe('сповіщення', () => {
     await user.selectOptions(screen.getByLabelText('Кому'), 'user');
     await user.click(screen.getByRole('button', { name: 'Надіслати' }));
     expect(screen.getByRole('alert')).toHaveTextContent('кому');
-    await user.selectOptions(screen.getByLabelText('Кому'), 'city');
-    await screen.findByRole('option', { name: 'Київ' });
+    await user.selectOptions(screen.getByLabelText('Кому'), 'all');
     await user.click(screen.getByRole('button', { name: 'Надіслати' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Надіслати' }));
     expect(await screen.findByText('Надіслано. Отримувачів: 5')).toBeInTheDocument();
     expect(sent).toEqual({
-      audience: { type: 'city', cityId: KYIV.id },
+      audience: { type: 'all' },
       text: 'Привіт усім',
       link: null,
     });

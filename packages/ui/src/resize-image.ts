@@ -31,3 +31,19 @@ export async function resizeImage(file: File): Promise<File> {
     return file;
   }
 }
+
+/**
+ * Прев'ю щойно вибраного файлу, ще до перевірки на сервері. `data:`, а не `blob:`: так дозволяє CSP.
+ */
+export function readPreview(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(reader.result as string);
+    };
+    reader.onerror = () => {
+      reject(new Error('Cannot read the file'));
+    };
+    reader.readAsDataURL(file);
+  });
+}

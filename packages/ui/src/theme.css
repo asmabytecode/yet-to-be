@@ -1,0 +1,131 @@
+/*
+ * Тема «підпільний зін» для сайту й адмінки. Спільні компоненти (@yet-to-be/ui) пишуть класи
+ * slate/indigo/white, тому тут перевизначено самі кольори.
+ * Увага: тут `white` — це темна поверхня, `slate-900` — паперовий текст, `indigo` — лайм.
+ */
+@theme {
+  --color-ink: #0e0d10;
+  --color-paper: #efeae0;
+  --color-lime: #d4ff3a;
+  --color-pink: #ff3d8b;
+  --color-flame: #ff4a1c;
+
+  --color-white: #17161a;
+  --color-slate-50: #0e0d10;
+  --color-slate-100: #232127;
+  --color-slate-200: #34313a;
+  --color-slate-300: #4d4955;
+  --color-slate-500: #918d89;
+  --color-slate-600: #a9a59e;
+  --color-slate-700: #c3beb6;
+  --color-slate-800: #dbd6cd;
+  --color-slate-900: #efeae0;
+  --color-indigo-100: #2c3313;
+  --color-indigo-600: #d4ff3a;
+  --color-indigo-700: #d4ff3a;
+  --color-indigo-800: #e2ff7a;
+  --color-indigo-900: #d4ff3a;
+  --color-emerald-100: #2c3313;
+  --color-emerald-700: #d4ff3a;
+  --color-emerald-900: #d4ff3a;
+  --color-red-50: #33121f;
+  --color-red-600: #ff3d8b;
+  --color-red-700: #ff4a1c;
+  --color-red-800: #ff8ab8;
+
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Montserrat Variable', 'Arial Black', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-hand: 'Caveat Variable', cursive;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink text-paper antialiased;
+    /* Чорна «технічна» сітка 24 px і легке зерно поверх неї. */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.94 0 0 0 0 0.92 0 0 0 0 0.88 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(rgb(239 234 224 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(239 234 224 / 0.07) 1px, transparent 1px);
+    background-size:
+      160px 160px,
+      24px 24px,
+      24px 24px;
+  }
+  h1,
+  h2 {
+    @apply font-display uppercase;
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    font-weight: 900 !important;
+  }
+  label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  /* Картка в сітці не розпирає екран довгим текстом (типовий min-width: auto). */
+  .grid > * {
+    min-width: 0;
+  }
+  :focus-visible {
+    @apply outline-lime outline-2 outline-offset-2;
+  }
+}
+
+/* Кнопки спільних компонентів — пігулки капсом; головна кнопка з рожевою тінню. */
+:is(button, a).rounded-md {
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+:is(button, a).rounded-md.bg-indigo-700 {
+  box-shadow: 0 4px 0 var(--color-pink);
+}
+
+/* Тост із прототипу: лаймова наліпка внизу, над меню й панеллю дій; натискань не перехоплює. */
+.toast-stack {
+  inset: auto 16px 6.5rem;
+  margin-inline: auto;
+  max-width: 28rem;
+  pointer-events: none;
+}
+@media (min-width: 48rem) {
+  .toast-stack {
+    bottom: 1.5rem;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast-stack > p {
+    animation: toast-in 200ms ease-out;
+  }
+}
+.toast-stack > p {
+  transform: rotate(-1deg);
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  background: var(--color-lime);
+  box-shadow: 4px 4px 0 var(--color-pink);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.toast-stack > p[data-kind='error'] {
+  background: var(--color-pink);
+  box-shadow: 4px 4px 0 var(--color-paper);
+}

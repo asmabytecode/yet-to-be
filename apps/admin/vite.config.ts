@@ -18,7 +18,11 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': 'http://localhost:3000' },
   },
-  build: { sourcemap: false },
+  // Шрифти не вбудовуємо як data: — сувора CSP (font-src 'self') їх блокує.
+  build: {
+    sourcemap: false,
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],

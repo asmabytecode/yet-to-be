@@ -7,11 +7,11 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { applyServerError } from '../../shared/api/errors';
 import { SESSION_KEY } from '../../shared/api/query-client';
-import { Field, FormError, SelectField } from '../../shared/ui/field';
+import { Field, FormError } from '../../shared/ui/field';
 import { Icon } from '../../shared/ui/icons';
 import { useToast } from '../../shared/ui/toast';
 import { btnLime } from '../../shared/ui/zine';
-import { useCities } from '../community/hooks';
+import { useLviv } from '../community/hooks';
 import { authApi } from './api';
 import { Providers } from './providers';
 
@@ -22,29 +22,23 @@ export function RegisterForm() {
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
   const [formError, setFormError] = useState<string | null>(null);
-  const cities = useCities().data ?? [];
 
   const {
     register,
     handleSubmit,
     setError,
     setValue,
-    getValues,
     formState: { errors },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { email: '', password: '', displayName: '' },
   });
 
-  // За макетом місто за замовчуванням — Львів; список приходить пізніше за форму.
-  const defaultCity = (cities.find((city) => city.name === 'Львів') ?? cities[0])?.id;
+  // Місто не обирають: Львів додається до форми сам, щойно прийде з сервера.
+  const cityId = useLviv()?.id;
   useEffect(() => {
-    if (defaultCity !== undefined && !getValues('cityId')) setValue('cityId', defaultCity);
-  }, [defaultCity, getValues, setValue]);
-
-  const cityField = register('cityId', {
-    setValueAs: (value: string | undefined) => (value === '' ? undefined : value),
-  });
+    if (cityId !== undefined) setValue('cityId', cityId);
+  }, [cityId, setValue]);
 
   const signUp = useMutation({
     mutationFn: (input: RegisterInput) => authApi.register(input),
@@ -98,13 +92,6 @@ export function RegisterForm() {
         error={errors.password}
         {...register('password')}
       />
-      <SelectField label={`04 — ${t('auth.city')}`} error={errors.cityId} {...cityField}>
-        {cities.map((city) => (
-          <option key={city.id} value={city.id}>
-            {city.name}
-          </option>
-        ))}
-      </SelectField>
       <button type="submit" className={`${btnLime} w-full gap-2`} disabled={signUp.isPending}>
         {signUp.isPending ? t('auth.signingUp') : t('auth.signUp')}
         <Icon name="arrow" size={16} />

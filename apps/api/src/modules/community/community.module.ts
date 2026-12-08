@@ -5,11 +5,7 @@ import { AuditModule } from '../audit';
 import { EventsModule } from '../events';
 import { MediaModule } from '../media';
 import { NotificationsModule } from '../notifications';
-import {
-  AdminCitiesController,
-  AdminIdeasController,
-  AdminOffersController,
-} from './admin-community.controller';
+import { AdminIdeasController, AdminOffersController } from './admin-community.controller';
 import {
   CitiesController,
   CommunityController,
@@ -40,7 +36,6 @@ import { OffersService } from './offers.service';
     MyCommunityController,
     AdminIdeasController,
     AdminOffersController,
-    AdminCitiesController,
   ],
   providers: [
     IdeaViewService,

@@ -16,9 +16,6 @@ import {
   type AdminIdeaQuery,
   adminIdeaQuerySchema,
   type AdminOfferDto,
-  type CityDto,
-  type CityInput,
-  cityInputSchema,
   type HideIdeaInput,
   hideIdeaSchema,
   type ListResponse,
@@ -150,48 +147,5 @@ export class AdminOffersController {
     @Req() req: Request,
   ): Promise<void> {
     await this.moderation.deleteOffer(actorOf(access, req), id);
-  }
-}
-
-@AdminController('cities')
-export class AdminCitiesController {
-  constructor(@Inject(ModerationService) private readonly moderation: ModerationService) {}
-
-  @Get()
-  @RequirePermission('cities:manage')
-  list(): Promise<CityDto[]> {
-    return this.moderation.listCities();
-  }
-
-  @Post()
-  @RequirePermission('cities:manage')
-  create(
-    @CurrentAccess() access: AccessSnapshot,
-    @Body(new ZodValidationPipe(cityInputSchema)) input: CityInput,
-    @Req() req: Request,
-  ): Promise<CityDto> {
-    return this.moderation.createCity(actorOf(access, req), input);
-  }
-
-  @Patch(':id')
-  @RequirePermission('cities:manage')
-  rename(
-    @CurrentAccess() access: AccessSnapshot,
-    @Param('id', new ZodValidationPipe(idSchema)) id: string,
-    @Body(new ZodValidationPipe(cityInputSchema)) input: CityInput,
-    @Req() req: Request,
-  ): Promise<CityDto> {
-    return this.moderation.renameCity(actorOf(access, req), id, input);
-  }
-
-  @Delete(':id')
-  @HttpCode(204)
-  @RequirePermission('cities:manage')
-  async remove(
-    @CurrentAccess() access: AccessSnapshot,
-    @Param('id', new ZodValidationPipe(idSchema)) id: string,
-    @Req() req: Request,
-  ): Promise<void> {
-    await this.moderation.deleteCity(actorOf(access, req), id);
   }
 }

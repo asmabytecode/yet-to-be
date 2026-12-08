@@ -5,7 +5,6 @@ import {
   type AdminIdeaQuery,
   type AdminOfferDto,
   type CityDto,
-  type CityInput,
   contactTypeSchema,
   ERROR_CODES,
   type ListResponse,
@@ -14,7 +13,6 @@ import {
   type UpdateIdeaInput,
 } from '@yet-to-be/shared';
 import { AppException } from '../../common/app-exception';
-import { isUniqueViolation } from '../../database/errors';
 import { PrismaService } from '../../database/prisma.service';
 import { UsersRepository } from '../../database/repositories/users.repository';
 import type { Idea, Prisma } from '../../generated/prisma/client';
@@ -36,7 +34,7 @@ const notFound = (what: string) =>
   new AppException(404, ERROR_CODES.NOT_FOUND, `${what} not found`);
 
 /**
- * Адмін-дії над ідеями, пропозиціями та містами. Кожна зміна пишеться в журнал у тій самій
+ * Адмін-дії над ідеями, пропозиціями (міст адмінка не змінює: проєкт лише у Львові). Кожна зміна пишеться в журнал у тій самій
  * транзакції, що й сама зміна (правило 18).
  */
 @Injectable()
@@ -206,53 +204,7 @@ export class ModerationService {
       .sort((a, b) => a.name.localeCompare(b.name, 'uk'));
   }
 
-  async createCity(actor: Moderator, input: CityInput): Promise<CityDto> {
-    return this.uniqueName(() =>
-      this.prisma.$transaction(async (tx) => {
-        const city = await tx.city.create({ data: { name: input.name } });
-        await this.record(actor, ADMIN_AUDIT.CITY_CREATE, 'city', city.id, tx);
-        return { id: city.id, name: city.name };
-      }),
-    );
-  }
-
-  async renameCity(actor: Moderator, id: string, input: CityInput): Promise<CityDto> {
-    return this.uniqueName(() =>
-      this.prisma.$transaction(async (tx) => {
-        const { count } = await tx.city.updateMany({ where: { id }, data: { name: input.name } });
-        if (count === 0) throw notFound('City');
-        await this.record(actor, ADMIN_AUDIT.CITY_UPDATE, 'city', id, tx);
-        return { id, name: input.name };
-      }),
-    );
-  }
-
-  /** Місто з ідеями чи подіями видалити не можна; з профілів воно просто знімається. */
-  async deleteCity(actor: Moderator, id: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const used =
-        (await tx.idea.count({ where: { cityId: id, deletedAt: null } })) +
-        (await tx.event.count({ where: { cityId: id, deletedAt: null } }));
-      if (used > 0) throw new AppException(409, ERROR_CODES.CONFLICT, 'City is in use');
-      await tx.user.updateMany({ where: { cityId: id }, data: { cityId: null } });
-      const { count } = await tx.city.deleteMany({ where: { id } });
-      if (count === 0) throw notFound('City');
-      await this.record(actor, ADMIN_AUDIT.CITY_DELETE, 'city', id, tx);
-    });
-  }
-
   // ---------- Внутрішнє ----------
-
-  private async uniqueName<T>(write: () => Promise<T>): Promise<T> {
-    try {
-      return await write();
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new AppException(409, ERROR_CODES.CONFLICT, 'City already exists');
-      }
-      throw error;
-    }
-  }
 
   private async resolve(ideaId: string, tx: Prisma.TransactionClient): Promise<void> {
     await tx.ideaReport.updateMany({

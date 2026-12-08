@@ -35,9 +35,6 @@ export const ADMIN_AUDIT = {
   IDEA_DELETE: 'admin.idea.delete',
   OFFER_VIEW_CONTACT: 'admin.offer.view_contact',
   OFFER_DELETE: 'admin.offer.delete',
-  CITY_CREATE: 'admin.city.create',
-  CITY_UPDATE: 'admin.city.update',
-  CITY_DELETE: 'admin.city.delete',
   NOTIFICATION_SEND: 'admin.notification.send',
 } as const;
 

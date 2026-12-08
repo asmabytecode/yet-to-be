@@ -51,10 +51,6 @@ export function IdeaDetailPage() {
 function EditForm({ idea, onSaved }: { idea: AdminIdeaDetailDto; onSaved: () => void }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const cities = useQuery({
-    queryKey: communityKeys.publicCities,
-    queryFn: communityApi.publicCities,
-  });
   const [form, setForm] = useState({
     title: idea.title,
     description: idea.description,
@@ -109,19 +105,6 @@ function EditForm({ idea, onSaved }: { idea: AdminIdeaDetailDto; onSaved: () => 
           {CATEGORIES.map((category) => (
             <option key={category} value={category}>
               {CATEGORY_LABELS[category]}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label={t('ideas.city')}
-          value={form.cityId}
-          onChange={(event) => {
-            setForm({ ...form, cityId: event.target.value });
-          }}
-        >
-          {(cities.data ?? [idea.city]).map((city) => (
-            <option key={city.id} value={city.id}>
-              {city.name}
             </option>
           ))}
         </SelectField>
@@ -242,6 +225,13 @@ function IdeaDetail({ idea }: { idea: AdminIdeaDetailDto }) {
           </div>
         </Can>
       </div>
+      {idea.cover === null ? null : (
+        <img
+          src={idea.cover.md ?? idea.cover.thumb}
+          alt={t('ideas.photo')}
+          className="max-h-80 w-full max-w-xl rounded-xl object-cover"
+        />
+      )}
       {idea.hiddenReason === null ? null : (
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
           {t('ideas.hiddenReason', { reason: idea.hiddenReason })}

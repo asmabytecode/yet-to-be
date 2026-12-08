@@ -1,15 +1,9 @@
 @import 'tailwindcss';
 /* Класи спільних компонентів (packages/ui) теж мають потрапити в CSS. */
 @source '../../../packages/ui/src';
-
-@layer base {
-  :root {
-    color-scheme: light;
-  }
-  body {
-    @apply bg-slate-100 text-slate-900 antialiased;
-  }
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-indigo-600;
-  }
-}
+/* Шрифти лежать локально: CSP дозволяє лише font-src 'self'. */
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/jetbrains-mono';
+/* Та сама тема, що на сайті. */
+@import '../../../packages/ui/src/theme.css';

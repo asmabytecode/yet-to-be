@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { type SendNotificationInput, sendNotificationSchema } from '@yet-to-be/shared';
 import {
   Button,
@@ -12,22 +12,17 @@ import {
 } from '@yet-to-be/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { communityApi, communityKeys } from '../api/community-api';
+import { communityApi } from '../api/community-api';
 import { useStepUp } from '../app/step-up';
 import { errorMessage } from '../shared-errors';
 
-type Audience = 'all' | 'city' | 'user';
+type Audience = 'all' | 'user';
 
 export function SendNotificationPage() {
   const { t } = useTranslation();
   const toast = useToast();
   const stepUp = useStepUp();
-  const cities = useQuery({
-    queryKey: communityKeys.publicCities,
-    queryFn: communityApi.publicCities,
-  });
   const [audience, setAudience] = useState<Audience>('all');
-  const [cityId, setCityId] = useState('');
   const [email, setEmail] = useState('');
   const [text, setText] = useState('');
   const [link, setLink] = useState('');
@@ -49,11 +44,7 @@ export function SendNotificationPage() {
 
   const check = (): void => {
     const target =
-      audience === 'all'
-        ? { type: audience }
-        : audience === 'city'
-          ? { type: audience, cityId: cityId || (cities.data?.[0]?.id ?? '') }
-          : { type: audience, email: email.trim() };
+      audience === 'all' ? { type: audience } : { type: audience, email: email.trim() };
     const parsed = sendNotificationSchema.safeParse({
       audience: target,
       text,
@@ -88,24 +79,8 @@ export function SendNotificationPage() {
             }}
           >
             <option value="all">{t('notify.audiences.all')}</option>
-            <option value="city">{t('notify.audiences.city')}</option>
             <option value="user">{t('notify.audiences.user')}</option>
           </SelectField>
-          {audience === 'city' ? (
-            <SelectField
-              label={t('notify.city')}
-              value={cityId}
-              onChange={(event) => {
-                setCityId(event.target.value);
-              }}
-            >
-              {(cities.data ?? []).map((city) => (
-                <option key={city.id} value={city.id}>
-                  {city.name}
-                </option>
-              ))}
-            </SelectField>
-          ) : null}
           {audience === 'user' ? (
             <Field
               label={t('notify.email')}

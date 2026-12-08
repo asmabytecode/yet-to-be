@@ -323,25 +323,24 @@ describe('community (integration)', () => {
     expect((await notices(fan))[0]?.read).toBe(true);
   });
 
-  it('manages cities and refuses to delete one in use', async () => {
-    const made = (await call(editor, 'post', '/admin/cities', { name: 'Тернопіль' }).expect(201))
-      .body as CityDto;
-    await call(editor, 'post', '/admin/cities', { name: 'Тернопіль' }).expect(409);
-    await call(editor, 'patch', `/admin/cities/${made.id}`, { name: 'Луцьк' }).expect(200);
+  it('keeps Lviv the only city and sends notifications', async () => {
+    // Проєкт лише у Львові: HTTP-шляху, щоб додати чи змінити місто, немає.
+    await call(editor, 'post', '/admin/cities', { name: 'Тернопіль' }).expect(404);
+    await call(editor, 'patch', `/admin/cities/${LVIV}`, { name: 'Луцьк' }).expect(404);
+    await call(editor, 'delete', `/admin/cities/${LVIV}`).expect(404);
+    const cities = (await call(editor, 'get', '/cities').expect(200)).body as CityDto[];
+    expect(cities).toEqual([{ id: LVIV, name: 'Львів' }]);
     const resident = await member();
-    await call(resident, 'patch', '/users/me', { cityId: made.id }).expect(200);
+    await call(resident, 'patch', '/users/me', { cityId: LVIV }).expect(200);
     await call(resident, 'patch', '/users/me', { cityId: resident.id }).expect(400);
-    await call(editor, 'delete', `/admin/cities/${LVIV}`).expect(409);
-    const names = (await call(editor, 'get', '/admin/cities').expect(200)).body as CityDto[];
-    expect(names.map((city) => city.name)).toContain('Луцьк');
 
     // Розсилка мешканцям міста — лише з підтвердженням.
     await forgetStepUp();
-    const message = { audience: { type: 'city', cityId: made.id }, text: 'Привіт, Луцьк' };
+    const message = { audience: { type: 'city', cityId: LVIV }, text: 'Привіт, Львове' };
     await call(editor, 'post', '/admin/notifications', message).expect(403);
     await stepUp(owner);
     const sent = await call(owner, 'post', '/admin/notifications', message).expect(200);
-    expect(sent.body).toEqual({ recipients: 1 });
+    expect((sent.body as { recipients: number }).recipients).toBeGreaterThanOrEqual(1);
     await call(owner, 'post', '/admin/notifications', {
       audience: { type: 'user', email: resident.address },
       text: 'Особисто тобі',
@@ -356,9 +355,6 @@ describe('community (integration)', () => {
     }).expect(200);
     expect((all.body as { recipients: number }).recipients).toBeGreaterThan(2);
     expect((await notices(resident)).length).toBe(3);
-
-    await call(editor, 'delete', `/admin/cities/${made.id}`).expect(204);
-    await call(editor, 'delete', `/admin/cities/${made.id}`).expect(404);
   });
 
   it('accepts a cover photo only from its uploader', async () => {

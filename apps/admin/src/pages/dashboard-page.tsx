@@ -37,7 +37,7 @@ export function DashboardPage() {
             <li key={section.path}>
               <Link
                 to={section.path}
-                className="block rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-indigo-300"
+                className="font-display hover:ring-lime block rounded-2xl bg-white p-4 font-extrabold uppercase ring-1 ring-slate-200"
               >
                 {t(`nav.${section.label}`)}
               </Link>

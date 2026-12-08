@@ -32,7 +32,6 @@ export interface EventFormValues {
   tags: string;
   coverAssetId: string;
   category: string;
-  cityId: string;
   entry: string;
   price: string;
 }
@@ -55,7 +54,6 @@ export function toFormValues(event: AdminEventDto | null): EventFormValues {
     tags: event?.tags.join(', ') ?? '',
     coverAssetId: event?.coverAssetId ?? '',
     category: event?.category ?? '',
-    cityId: event?.cityId ?? '',
     entry: event?.entry ?? '',
     price: event?.price === null || event?.price === undefined ? '' : String(event.price),
   };
@@ -64,7 +62,10 @@ export function toFormValues(event: AdminEventDto | null): EventFormValues {
 const orNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
 
 /** Рядки форми → вхід API (ще не перевірений). */
-export function toEventInput(values: EventFormValues): Record<string, unknown> {
+export function toEventInput(
+  values: EventFormValues,
+  cityId: string | null,
+): Record<string, unknown> {
   return {
     title: values.title,
     summary: orNull(values.summary),
@@ -82,7 +83,7 @@ export function toEventInput(values: EventFormValues): Record<string, unknown> {
       .filter((tag) => tag !== ''),
     coverAssetId: orNull(values.coverAssetId),
     category: orNull(values.category),
-    cityId: orNull(values.cityId),
+    cityId,
     entry: orNull(values.entry),
     price: values.price.trim() === '' ? null : Number(values.price),
   };
@@ -107,6 +108,7 @@ export function EventForm({
   const form = useForm<EventFormValues>({ defaultValues: toFormValues(initial) });
   const { register, handleSubmit, setError, formState, reset, watch, setValue } = form;
 
+  // Місто одне (Львів): подія отримує його сама, без поля у формі.
   const cities = useQuery({
     queryKey: communityKeys.publicCities,
     queryFn: communityApi.publicCities,
@@ -115,11 +117,6 @@ export function EventForm({
   useEffect(() => {
     reset(toFormValues(initial));
   }, [initial, reset]);
-
-  // Список міст приходить пізніше за форму: тоді повторно виставляємо вибране місто.
-  useEffect(() => {
-    if (cities.data) setValue('cityId', initial?.cityId ?? '');
-  }, [cities.data, initial, setValue]);
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -132,7 +129,9 @@ export function EventForm({
   }, [blocker, t]);
 
   const submit = handleSubmit((values) => {
-    const parsed = createEventSchema.safeParse(toEventInput(values));
+    const parsed = createEventSchema.safeParse(
+      toEventInput(values, cities.data?.[0]?.id ?? initial?.cityId ?? null),
+    );
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const field = String(issue.path[0] ?? 'title') as FieldPath<EventFormValues>;
@@ -185,14 +184,6 @@ export function EventForm({
           {CATEGORIES.map((category) => (
             <option key={category} value={category}>
               {CATEGORY_LABELS[category]}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField label={t('events.fields.cityId')} {...register('cityId')}>
-          <option value="">{t('events.notSet')}</option>
-          {(cities.data ?? []).map((city) => (
-            <option key={city.id} value={city.id}>
-              {city.name}
             </option>
           ))}
         </SelectField>

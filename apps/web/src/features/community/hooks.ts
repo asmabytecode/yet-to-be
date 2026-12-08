@@ -28,3 +28,9 @@ export function useRefreshCommunity(): () => Promise<void> {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: [COMMUNITY_KEY] });
 }
+
+/** Проєкт працює лише у Львові: місто ніде не обирають, воно підставляється саме. */
+export function useLviv() {
+  const cities = useCities().data ?? [];
+  return cities.find((city) => city.name === 'Львів') ?? cities[0];
+}

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { communityApi } from '../features/community/api';
-import { COMMUNITY_KEY, useCities, useRefreshCommunity } from '../features/community/hooks';
+import { COMMUNITY_KEY, useRefreshCommunity } from '../features/community/hooks';
 import { type Draft, IdeaForm } from '../features/ideas/idea-form';
 import { errorMessage } from '../shared/api/errors';
 import { Spinner } from '../shared/ui/card';
@@ -16,14 +16,14 @@ function Editor({ idea }: { idea: OwnIdeaDto }) {
   const toast = useToast();
   const navigate = useNavigate();
   const refresh = useRefreshCommunity();
-  const cities = useCities().data ?? [];
+  const current = idea.cover?.md ?? idea.cover?.thumb ?? null;
+  const [photo, setPhoto] = useState<string | null>(null);
   // Ідентифікатор фото в DTO немає, тож поле порожнє: надсилаємо його, лише якщо вибрано нове.
   const [draft, setDraft] = useState<Draft>({
     coverPalette: idea.coverPalette,
     coverAssetId: null,
     title: idea.title,
     category: idea.category,
-    cityId: idea.city.id,
     description: idea.description,
     resources: idea.resources,
     needs: idea.needs ?? '',
@@ -48,8 +48,9 @@ function Editor({ idea }: { idea: OwnIdeaDto }) {
   return (
     <IdeaForm
       draft={draft}
-      cities={cities}
-      defaultCityId={idea.city.id}
+      cityId={idea.city.id}
+      photo={photo ?? current}
+      onPhoto={setPhoto}
       submitLabel={t('create.save')}
       pending={save.isPending}
       onChange={setDraft}

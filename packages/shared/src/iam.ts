@@ -25,7 +25,6 @@ export const PERMISSIONS = [
   'ideas:moderate',
   'offers:read',
   'offers:read_contacts',
-  'cities:manage',
   'notifications:send',
 ] as const;
 

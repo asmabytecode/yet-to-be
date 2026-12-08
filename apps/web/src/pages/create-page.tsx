@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '../features/auth/use-session';
 import { communityApi } from '../features/community/api';
-import { useCities, useRefreshCommunity } from '../features/community/hooks';
+import { useLviv, useRefreshCommunity } from '../features/community/hooks';
 import { clearDraft, loadDraft, saveDraft } from '../features/ideas/draft-store';
 import { type Draft, IdeaForm } from '../features/ideas/idea-form';
 import { IdeaView } from '../features/ideas/idea-view';
@@ -21,7 +21,8 @@ export function CreatePage() {
   const navigate = useNavigate();
   const refresh = useRefreshCommunity();
   const { data: user } = useSession();
-  const cities = useCities().data ?? [];
+  const lviv = useLviv();
+  const [photo, setPhoto] = useState<string | null>(null);
   const userId = user?.id ?? '';
   const [draft, setDraft] = useState(() => loadDraft(userId));
   const change = (next: Draft) => {
@@ -29,10 +30,6 @@ export function CreatePage() {
     setDraft(next);
   };
   const [preview, setPreview] = useState<CreateIdeaInput | null>(null);
-  // Місто з профілю; без нього — Львів, а не перше за абеткою.
-  const fallback = cities.find((city) => city.name === 'Львів') ?? cities[0];
-  const defaultCityId = user?.cityId ?? fallback?.id ?? '';
-
   const publish = useMutation({
     mutationFn: communityApi.create,
     onSuccess: async (idea) => {
@@ -52,11 +49,11 @@ export function CreatePage() {
       ...preview,
       id: 'preview',
       number: 0,
-      city: cities.find((city) => city.id === preview.cityId) ?? { id: '', name: '' },
+      city: lviv ?? { id: '', name: '' },
       authorName: user?.displayName ?? '',
       authorHandle: user?.handle ?? '',
       covered: [],
-      cover: null,
+      cover: photo === null ? null : { md: photo, width: null, height: null },
       status: 'interest',
       interestCount: 0,
       eventSlug: null,
@@ -104,8 +101,9 @@ export function CreatePage() {
       </div>
       <IdeaForm
         draft={draft}
-        cities={cities}
-        defaultCityId={defaultCityId}
+        cityId={lviv?.id ?? ''}
+        photo={photo}
+        onPhoto={setPhoto}
         submitLabel={t('create.preview')}
         onChange={change}
         onSubmit={setPreview}

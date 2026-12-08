@@ -30,9 +30,6 @@ const uniqueResources = (min: number) =>
 export const cityDtoSchema = z.object({ id: z.string(), name: z.string() });
 export type CityDto = z.infer<typeof cityDtoSchema>;
 
-export const cityInputSchema = z.strictObject({ name: safeText({ min: 2, max: 60 }) });
-export type CityInput = z.infer<typeof cityInputSchema>;
-
 // ---------- Ідеї ----------
 
 const ideaFields = {

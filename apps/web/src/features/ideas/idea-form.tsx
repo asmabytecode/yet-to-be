@@ -3,7 +3,6 @@ import {
   CATEGORIES,
   CATEGORY_LABELS,
   type Category,
-  type CityDto,
   COVER_PALETTES,
   type CreateIdeaInput,
   createIdeaSchema,
@@ -14,7 +13,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../shared/api/errors';
-import { resizeImage } from '@yet-to-be/ui';
+import { readPreview, resizeImage } from '@yet-to-be/ui';
 import { cn } from '../../shared/lib/cn';
 import { Icon } from '../../shared/ui/icons';
 import { useToast } from '../../shared/ui/toast';
@@ -32,7 +31,6 @@ export interface Draft {
   coverAssetId: string | null;
   title: string;
   category: Category | '';
-  cityId: string;
   description: string;
   resources: Resource[];
   needs: string;
@@ -47,7 +45,6 @@ export const EMPTY_DRAFT: Draft = {
   coverAssetId: null,
   title: '',
   category: '',
-  cityId: '',
   description: '',
   resources: [],
   needs: '',
@@ -77,16 +74,20 @@ function toInput(draft: Draft, cityId: string): CreateIdeaInput | null {
 /** Поля екрана 10 «Створити ідею»; той самий набір — для редагування. */
 export function IdeaForm({
   draft,
-  cities,
-  defaultCityId,
+  cityId,
+  photo,
+  onPhoto,
   submitLabel,
   pending = false,
   onChange,
   onSubmit,
 }: {
   draft: Draft;
-  cities: CityDto[];
-  defaultCityId: string;
+  /** Місто не обирають — його дає сторінка. */
+  cityId: string;
+  /** Прев'ю фото; живе на сторінці, щоб пережити перехід у «Перегляд». */
+  photo: string | null;
+  onPhoto: (url: string | null) => void;
   submitLabel: string;
   pending?: boolean;
   onChange: (draft: Draft) => void;
@@ -95,16 +96,20 @@ export function IdeaForm({
   const { t } = useTranslation();
   const toast = useToast();
   const [checked, setChecked] = useState(false);
-  const cityId = draft.cityId === '' ? defaultCityId : draft.cityId;
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     onChange({ ...draft, [key]: value });
   };
   const upload = useMutation({
-    mutationFn: async (file: File) => communityApi.uploadCover(await resizeImage(file)),
+    mutationFn: async (file: File) => {
+      // Спершу показуємо фото, а вже потім відправляємо: перевірка на сервері триває довше.
+      onPhoto(await readPreview(file));
+      return communityApi.uploadCover(await resizeImage(file));
+    },
     onSuccess: (asset) => {
       set('coverAssetId', asset.id);
     },
     onError: (error) => {
+      onPhoto(null);
       toast.error(errorMessage(error));
     },
   });
@@ -140,10 +145,19 @@ export function IdeaForm({
     >
       <fieldset>
         <legend className={legend}>{t('create.cover')}</legend>
-        <label className="border-paper/50 focus-within:border-lime mt-1.5 flex h-[150px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] border-2 border-dashed">
-          <Icon name="image" size={22} />
+        <label className="border-paper/50 focus-within:border-lime mt-1.5 relative flex h-[150px] cursor-pointer overflow-hidden flex-col items-center justify-center gap-1.5 rounded-[14px] border-2 border-dashed">
+          {photo === null ? (
+            <Icon name="image" size={22} />
+          ) : (
+            <img
+              src={photo}
+              alt={t('create.photoPreview')}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
           <span
             className={cn(
+              photo !== null && 'bg-ink/80 absolute bottom-2 rounded-full px-3 py-1 text-xs',
               draft.coverAssetId === null && !upload.isPending && "before:content-['+_']",
             )}
           >
@@ -170,6 +184,7 @@ export function IdeaForm({
             className="mt-1 text-xs underline"
             onClick={() => {
               set('coverAssetId', null);
+              onPhoto(null);
             }}
           >
             {t('create.removePhoto')}
@@ -237,23 +252,6 @@ export function IdeaForm({
         </div>
         {error(draft.category === '', t('create.needCategory'))}
       </fieldset>
-
-      <label className={label}>
-        {t('create.city')}
-        <select
-          className={input}
-          value={cityId}
-          onChange={(event) => {
-            set('cityId', event.target.value);
-          }}
-        >
-          {cities.map((city) => (
-            <option key={city.id} value={city.id}>
-              {city.name}
-            </option>
-          ))}
-        </select>
-      </label>
 
       <label className={label}>
         {t('create.description')}

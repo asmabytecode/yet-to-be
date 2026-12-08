@@ -15,4 +15,4 @@ export {
   setUnauthorizedHandler,
 } from './http';
 export { ToastProvider, useToast } from './toast';
-export { resizeImage, targetSize } from './resize-image';
+export { readPreview, resizeImage, targetSize } from './resize-image';

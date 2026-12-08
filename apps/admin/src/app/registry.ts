@@ -17,7 +17,6 @@ export const SECTIONS: readonly AdminSection[] = [
   { path: '/ideas', label: 'ideas', permissions: ['ideas:read'] },
   { path: '/offers', label: 'offers', permissions: ['offers:read'] },
   { path: '/notifications', label: 'notifications', permissions: ['notifications:send'] },
-  { path: '/cities', label: 'cities', permissions: ['cities:manage'] },
   { path: '/media', label: 'media', permissions: ['media:write'] },
   { path: '/users', label: 'users', permissions: ['users:read'] },
   { path: '/team', label: 'team', permissions: ['roles:read'] },

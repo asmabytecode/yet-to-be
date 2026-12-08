@@ -32,12 +32,6 @@ export const communityApi = {
 
   /** Публічний список — для випадних списків без права керувати містами. */
   publicCities: () => request<CityDto[]>('/cities'),
-  cities: () => request<CityDto[]>('/admin/cities'),
-  createCity: (name: string) =>
-    request<CityDto>('/admin/cities', { method: 'POST', body: { name } }),
-  renameCity: (id: string, name: string) =>
-    request<CityDto>(`/admin/cities/${id}`, { method: 'PATCH', body: { name } }),
-  removeCity: (id: string) => request<undefined>(`/admin/cities/${id}`, { method: 'DELETE' }),
 
   notify: (body: SendNotificationInput) =>
     request<SendNotificationResult>('/admin/notifications', { method: 'POST', body }),
@@ -47,6 +41,5 @@ export const communityKeys = {
   ideas: (params: object) => ['ideas', params] as const,
   idea: (id: string) => ['idea', id] as const,
   offers: ['offers'] as const,
-  cities: ['cities'] as const,
   publicCities: ['public-cities'] as const,
 };

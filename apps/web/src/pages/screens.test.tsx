@@ -18,7 +18,6 @@ describe('створення ідеї', () => {
     const { sent } = login();
     const { user, router } = renderApp('/create');
     await signedIn();
-    await screen.findByRole('option', { name: 'Київ' });
     await user.click(screen.getByRole('button', { name: 'Попередній перегляд' }));
     expect(screen.getByText('Обери категорію')).toBeInTheDocument();
 
@@ -32,7 +31,11 @@ describe('створення ідеї', () => {
       new File(['x'], 'a.png', { type: 'image/png' }),
     );
     expect(await screen.findByText(/Фото додано/)).toBeInTheDocument();
-    await user.selectOptions(screen.getByRole('combobox'), CITIES[1]?.id ?? '');
+    expect(screen.getByRole('img', { name: 'Прев’ю фото' })).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^data:image\/png/),
+    );
+    expect(screen.queryByRole('combobox')).toBeNull();
     await user.type(screen.getByLabelText(/Посилання на збір/), 'javascript:alert(1)');
     await user.click(screen.getByRole('button', { name: 'Попередній перегляд' }));
     expect(screen.getByText(/має починатися з https/)).toBeInTheDocument();
@@ -138,7 +141,6 @@ describe('моя ініціатива', () => {
     const { sent } = login();
     const { user, router } = renderApp('/my-idea/m1/edit');
     const name = await screen.findByLabelText(/Назва майбутньої події/);
-    await screen.findByRole('option', { name: 'Київ' });
     await user.clear(name);
     await user.type(name, 'Нова назва');
     await user.click(screen.getByRole('button', { name: 'Зберегти зміни' }));
@@ -192,22 +194,13 @@ describe('моє, профіль і сповіщення', () => {
     expect(sent.some((item) => item.path.endsWith('/notifications/n1/read'))).toBe(true);
   });
 
-  it('профіль показує ініціативи й пропозиції та зберігає місто', async () => {
+  it('профіль показує ініціативи, пропозиції та Львів без вибору міста', async () => {
     login();
-    let saved: unknown;
-    server.use(
-      http.patch(`*${API}/users/me`, async ({ request }) => {
-        saved = await request.json();
-        return HttpResponse.json({ ...USER, cityId: CITIES[1]?.id });
-      }),
-      http.get(`*${API}/users/me/sessions`, () => HttpResponse.json([])),
-    );
-    const { user } = renderApp('/profile');
+    server.use(http.get(`*${API}/users/me/sessions`, () => HttpResponse.json([])));
+    renderApp('/profile');
     expect(await screen.findByText('Open-mic у крамниці')).toBeInTheDocument();
     expect(await screen.findByText('надіслано')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Місто не обрано/ }));
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Львів' }));
-    expect(await screen.findByRole('button', { name: /Місто Львів/ })).toBeInTheDocument();
-    expect(saved).toEqual({ cityId: CITIES[1]?.id });
+    expect(await screen.findByText('Львів')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Місто/ })).toBeNull();
   });
 });
