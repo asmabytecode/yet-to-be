@@ -31,8 +31,11 @@ export function TeamPage() {
   const roles = useQuery({ queryKey: keys.roles, queryFn: () => adminApi.roles.list() });
   const list = useCursorList(keys.members, (cursor) => adminApi.members.list(cursor));
   const [email, setEmail] = useState('');
-  const [roleId, setRoleId] = useState('');
+  const [picked, setRoleId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Найчастіше додають адміністратора, тож ця роль вибрана одразу.
+  const roleId = picked ?? roles.data?.items.find((role) => role.key === 'admin')?.id ?? '';
 
   const refresh = (): void => {
     void client.invalidateQueries({ queryKey: keys.members });
@@ -87,7 +90,7 @@ export function TeamPage() {
               className="flex items-center gap-1 rounded bg-slate-100 px-2 py-1 text-xs"
             >
               <span>{role.name}</span>
-              {manage && row.userId !== me ? (
+              {manage && row.userId !== me && role.key !== 'owner' ? (
                 <button
                   type="button"
                   className="text-red-700 underline"
@@ -120,6 +123,7 @@ export function TeamPage() {
             }}
             noValidate
           >
+            <h2 className="text-lg font-semibold sm:col-span-3">{t('team.grantTitle')}</h2>
             <Field
               label={t('team.email')}
               type="email"

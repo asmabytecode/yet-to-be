@@ -98,7 +98,7 @@ describe('IAM: roles, permissions and admin routes (integration)', () => {
       expect(byId.get(ADMIN_ROLE_ID)?.permissions.map((p) => p.permission)).toContain(
         'events:write',
       );
-      expect(byId.get(ADMIN_ROLE_ID)?.permissions.map((p) => p.permission)).not.toContain(
+      expect(byId.get(ADMIN_ROLE_ID)?.permissions.map((p) => p.permission)).toContain(
         'roles:manage',
       );
     });
@@ -174,6 +174,29 @@ describe('IAM: roles, permissions and admin routes (integration)', () => {
         .set('X-CSRF-Token', owner.csrf)
         .expect(204);
       expect((await accessOf(member)).permissions).toEqual([]);
+    });
+  });
+
+  describe('адміністратор керує командою', () => {
+    it('додає та знімає іншого адміністратора, але не власника й не себе', async () => {
+      const admin = await user();
+      await grant(owner, admin.email, ADMIN_ROLE_ID).expect(204);
+      await stepUp(admin);
+      const next = await user();
+      await grant(admin, next.email, ADMIN_ROLE_ID).expect(204);
+      const row = await ctx.db.prisma.userRole.findFirstOrThrow({
+        where: { roleId: ADMIN_ROLE_ID, grantedById: { not: null } },
+        orderBy: { grantedAt: 'desc' },
+      });
+      await admin.agent
+        .delete(`${API}/admin/members/${row.userId}/roles/${ADMIN_ROLE_ID}`)
+        .set('X-CSRF-Token', admin.csrf)
+        .expect(204);
+
+      const ownerGrant = await grant(admin, next.email, OWNER_ROLE_ID).expect(403);
+      expect(codeOf(ownerGrant.body)).toBe(ERROR_CODES.IAM_SYSTEM_ROLE);
+      const self = await grant(admin, admin.email, ADMIN_ROLE_ID).expect(403);
+      expect(codeOf(self.body)).toBe(ERROR_CODES.IAM_SELF_MODIFICATION);
     });
   });
 

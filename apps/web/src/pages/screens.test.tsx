@@ -26,6 +26,7 @@ describe('створення ідеї', () => {
     await user.type(screen.getByLabelText(/Опис задуму/), 'Покажемо кіно у дворі.');
     await user.click(screen.getByRole('button', { name: 'Обладнання' }));
     await user.click(screen.getByRole('button', { name: 'Обкладинка 3' }));
+    expect(screen.getByTestId('cover-preview')).toBeInTheDocument();
     await user.upload(
       screen.getByLabelText('Завантажити фото'),
       new File(['x'], 'a.png', { type: 'image/png' }),
@@ -36,6 +37,16 @@ describe('створення ідеї', () => {
       expect.stringMatching(/^data:image\/png/),
     );
     expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByTestId('cover-preview')).toBeNull();
+    // Фон замінює фото, а фото — фон.
+    await user.click(screen.getByRole('button', { name: 'Обкладинка 3' }));
+    expect(screen.queryByRole('img', { name: 'Прев’ю фото' })).toBeNull();
+    expect(screen.getByTestId('cover-preview')).toBeInTheDocument();
+    await user.upload(
+      screen.getByLabelText('Завантажити фото'),
+      new File(['x'], 'a.png', { type: 'image/png' }),
+    );
+    expect(await screen.findByText(/Фото додано/)).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Посилання на збір/), 'javascript:alert(1)');
     await user.click(screen.getByRole('button', { name: 'Попередній перегляд' }));
     expect(screen.getByText(/має починатися з https/)).toBeInTheDocument();

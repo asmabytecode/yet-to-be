@@ -17,7 +17,8 @@ function Editor({ idea }: { idea: OwnIdeaDto }) {
   const navigate = useNavigate();
   const refresh = useRefreshCommunity();
   const current = idea.cover?.md ?? idea.cover?.thumb ?? null;
-  const [photo, setPhoto] = useState<string | null>(null);
+  // undefined — фото не чіпали; null — прибрали (вибрано фон); рядок — прев'ю нового.
+  const [photo, setPhoto] = useState<string | null | undefined>(undefined);
   // Ідентифікатор фото в DTO немає, тож поле порожнє: надсилаємо його, лише якщо вибрано нове.
   const [draft, setDraft] = useState<Draft>({
     coverPalette: idea.coverPalette,
@@ -34,7 +35,10 @@ function Editor({ idea }: { idea: OwnIdeaDto }) {
   });
   const save = useMutation({
     mutationFn: ({ coverAssetId, ...input }: CreateIdeaInput) =>
-      communityApi.update(idea.id, coverAssetId === null ? input : { ...input, coverAssetId }),
+      communityApi.update(
+        idea.id,
+        coverAssetId === null && photo !== null ? input : { ...input, coverAssetId },
+      ),
     onSuccess: async () => {
       toast.success(t('create.saved'));
       await refresh();
@@ -49,7 +53,7 @@ function Editor({ idea }: { idea: OwnIdeaDto }) {
     <IdeaForm
       draft={draft}
       cityId={idea.city.id}
-      photo={photo ?? current}
+      photo={photo === undefined ? current : photo}
       onPhoto={setPhoto}
       submitLabel={t('create.save')}
       pending={save.isPending}

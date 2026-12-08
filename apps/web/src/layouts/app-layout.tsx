@@ -120,10 +120,14 @@ export function AppLayout() {
               <MainLink to="/my" icon="my" label={t('nav.my')} />
               <MainLink to="/profile" icon="profile" label={t('nav.profile')} />
             </ul>
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 md:ml-auto md:flex lg:ml-0">
               {user ? (
                 <>
-                  <span className="font-hand max-w-32 truncate text-xl" title={t('nav.signedInAs')}>
+                  {/* px: рукописні літери виступають за свою ширину, і truncate їх зрізав. */}
+                  <span
+                    className="font-hand max-w-32 truncate px-1.5 text-xl lg:max-w-60"
+                    title={t('nav.signedInAs')}
+                  >
                     {user.displayName}
                   </span>
                   {member === true ? (

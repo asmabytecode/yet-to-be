@@ -34,6 +34,7 @@ export function AuthShell({
           {tag}
         </p>
         <Mascot
+          plain
           body="lime"
           className="absolute top-5 -right-1.5 w-[clamp(64px,22vw,92px)] rotate-[10deg] max-[359px]:top-0"
         />

@@ -24,6 +24,17 @@ describe('resizeImage', () => {
     expect(result.name).toBe('photo.webp');
   });
 
+  it('без підтримки webp (Safari) віддає jpeg, а не великий png', async () => {
+    vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 3200, height: 1600 }));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done, type) => {
+      done(new Blob(['y'], { type: type === 'image/jpeg' ? type : 'image/png' }));
+    });
+    const result = await resizeImage(photo());
+    expect(result.name).toBe('photo.jpg');
+    expect(result.type).toBe('image/jpeg');
+  });
+
   it('лишає оригінал, коли фото мале або браузер не впорався', async () => {
     const original = photo();
     vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 100, height: 100 }));

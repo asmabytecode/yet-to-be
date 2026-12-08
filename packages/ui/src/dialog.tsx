@@ -58,7 +58,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-lg space-y-4 rounded-lg bg-white p-6 shadow-xl"
+        className="max-h-full w-full max-w-lg space-y-4 overflow-y-auto rounded-lg bg-white p-6 shadow-xl"
       >
         <h2 id={titleId} className="text-lg font-semibold">
           {title}

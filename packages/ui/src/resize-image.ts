@@ -1,4 +1,6 @@
 const MAX_SIDE = 1600;
+/** Більший файл перекодовуємо, навіть якщо сторони в межах: на Vercel ліміт запиту ~4,4 МБ. */
+const KEEP_BYTES = 3_000_000;
 
 /** Новий розмір або null, якщо фото й так не більше за межу. */
 export function targetSize(width: number, height: number) {
@@ -16,15 +18,28 @@ export async function resizeImage(file: File): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
     const size = targetSize(bitmap.width, bitmap.height);
-    if (size === null) return file;
-    const canvas = Object.assign(document.createElement('canvas'), size);
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, size.width, size.height);
-    const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, 'image/webp', 0.85);
-    });
+    if (size === null && file.size <= KEEP_BYTES) return file;
+    const { width, height } = size ?? bitmap;
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    const context = canvas.getContext('2d');
+    context?.drawImage(bitmap, 0, 0, width, height);
+    const encode = (type: string) =>
+      new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, type, 0.85);
+      });
+    let blob = await encode('image/webp');
+    // Safari не кодує webp і віддає великий png, який не проходить ліміт: тоді беремо jpeg.
+    if (blob?.type !== 'image/webp') {
+      // У jpeg немає прозорості: підкладаємо біле, інакше воно стане чорним.
+      if (context) {
+        context.globalCompositeOperation = 'destination-over';
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, width, height);
+      }
+      blob = await encode('image/jpeg');
+    }
     if (blob === null) return file;
-    // Safari замість webp віддає png — назва має відповідати вмісту.
-    const extension = blob.type === 'image/webp' ? 'webp' : 'png';
+    const extension = blob.type === 'image/webp' ? 'webp' : 'jpg';
     const name = `${file.name.replace(/\.[^.]*$/, '')}.${extension}`;
     return new File([blob], name, { type: blob.type });
   } catch {

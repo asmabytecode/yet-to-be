@@ -10,7 +10,7 @@ import {
   RESOURCES,
   type Resource,
 } from '@yet-to-be/shared';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../shared/api/errors';
 import { readPreview, resizeImage } from '@yet-to-be/ui';
@@ -99,8 +99,11 @@ export function IdeaForm({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     onChange({ ...draft, [key]: value });
   };
+  // Якщо нове фото не завантажиться, повертаємо те, що було.
+  const previous = useRef<string | null>(null);
   const upload = useMutation({
     mutationFn: async (file: File) => {
+      previous.current = photo;
       // Спершу показуємо фото, а вже потім відправляємо: перевірка на сервері триває довше.
       onPhoto(await readPreview(file));
       return communityApi.uploadCover(await resizeImage(file));
@@ -109,7 +112,7 @@ export function IdeaForm({
       set('coverAssetId', asset.id);
     },
     onError: (error) => {
-      onPhoto(null);
+      onPhoto(previous.current);
       toast.error(errorMessage(error));
     },
   });
@@ -146,7 +149,17 @@ export function IdeaForm({
       <fieldset>
         <legend className={legend}>{t('create.cover')}</legend>
         <label className="border-paper/50 focus-within:border-lime mt-1.5 relative flex h-[150px] cursor-pointer overflow-hidden flex-col items-center justify-center gap-1.5 rounded-[14px] border-2 border-dashed">
-          {photo === null ? (
+          {photo === null && draft.coverAssetId === null ? (
+            // Без фото показуємо вибраний фон так, як його побачать у стрічці.
+            <span data-testid="cover-preview" className="absolute inset-0">
+              <Cover
+                palette={draft.coverPalette}
+                word={draft.category === '' ? 'АБВ' : CATEGORY_LABELS[draft.category]}
+                height={150}
+                className="block h-full w-full"
+              />
+            </span>
+          ) : photo === null ? (
             <Icon name="image" size={22} />
           ) : (
             <img
@@ -157,7 +170,7 @@ export function IdeaForm({
           )}
           <span
             className={cn(
-              photo !== null && 'bg-ink/80 absolute bottom-2 rounded-full px-3 py-1 text-xs',
+              'bg-ink/80 absolute top-2 rounded-full px-3 py-1 text-xs',
               draft.coverAssetId === null && !upload.isPending && "before:content-['+_']",
             )}
           >
@@ -171,6 +184,7 @@ export function IdeaForm({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
+            aria-label={t('create.photo')}
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) upload.mutate(file);
@@ -178,7 +192,7 @@ export function IdeaForm({
             }}
           />
         </label>
-        {draft.coverAssetId === null ? null : (
+        {photo === null && draft.coverAssetId === null ? null : (
           <button
             type="button"
             className="mt-1 text-xs underline"
@@ -202,7 +216,9 @@ export function IdeaForm({
                 draft.coverPalette === palette ? 'border-lime -rotate-3' : 'border-transparent',
               )}
               onClick={() => {
-                set('coverPalette', palette);
+                // Вибір фону прибирає фото: інакше фон не було б видно.
+                onChange({ ...draft, coverPalette: palette, coverAssetId: null });
+                onPhoto(null);
               }}
             >
               <Cover
