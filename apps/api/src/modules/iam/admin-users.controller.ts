@@ -47,7 +47,6 @@ export class AdminUsersController {
     return this.users.detail(actorOf(access, user, req), id);
   }
 
-  /** Ідемпотентно: повторне блокування не змінює причину й час. */
   @Post(':id/block')
   @HttpCode(204)
   @RequirePermission('users:block')

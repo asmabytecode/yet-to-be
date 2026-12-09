@@ -57,7 +57,6 @@ export const EMPTY_DRAFT: Draft = {
 const amount = (value: string): number | null => (value === '' ? null : Number(value));
 const digits = (value: string) => value.replace(/\D/g, '').slice(0, 9);
 
-/** Чернетка → тіло запиту; null — щось заповнено неправильно. */
 function toInput(draft: Draft, cityId: string): CreateIdeaInput | null {
   const parsed = createIdeaSchema.safeParse({
     ...draft,
@@ -71,7 +70,6 @@ function toInput(draft: Draft, cityId: string): CreateIdeaInput | null {
   return parsed.success ? parsed.data : null;
 }
 
-/** Поля екрана 10 «Створити ідею»; той самий набір — для редагування. */
 export function IdeaForm({
   draft,
   cityId,
@@ -83,9 +81,7 @@ export function IdeaForm({
   onSubmit,
 }: {
   draft: Draft;
-  /** Місто не обирають — його дає сторінка. */
   cityId: string;
-  /** Прев'ю фото; живе на сторінці, щоб пережити перехід у «Перегляд». */
   photo: string | null;
   onPhoto: (url: string | null) => void;
   submitLabel: string;
@@ -99,12 +95,10 @@ export function IdeaForm({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     onChange({ ...draft, [key]: value });
   };
-  // Якщо нове фото не завантажиться, повертаємо те, що було.
   const previous = useRef<string | null>(null);
   const upload = useMutation({
     mutationFn: async (file: File) => {
       previous.current = photo;
-      // Спершу показуємо фото, а вже потім відправляємо: перевірка на сервері триває довше.
       onPhoto(await readPreview(file));
       return communityApi.uploadCover(await resizeImage(file));
     },
@@ -150,7 +144,6 @@ export function IdeaForm({
         <legend className={legend}>{t('create.cover')}</legend>
         <label className="border-paper/50 focus-within:border-lime mt-1.5 relative flex h-[150px] cursor-pointer overflow-hidden flex-col items-center justify-center gap-1.5 rounded-[14px] border-2 border-dashed">
           {photo === null && draft.coverAssetId === null ? (
-            // Без фото показуємо вибраний фон так, як його побачать у стрічці.
             <span data-testid="cover-preview" className="absolute inset-0">
               <Cover
                 palette={draft.coverPalette}
@@ -216,7 +209,6 @@ export function IdeaForm({
                 draft.coverPalette === palette ? 'border-lime -rotate-3' : 'border-transparent',
               )}
               onClick={() => {
-                // Вибір фону прибирає фото: інакше фон не було б видно.
                 onChange({ ...draft, coverPalette: palette, coverAssetId: null });
                 onPhoto(null);
               }}

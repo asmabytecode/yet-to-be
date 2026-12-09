@@ -1,6 +1,4 @@
-/* eslint-disable n/no-process-env, no-console -- консольна команда: читає env і звітує в термінал */
-// Застосовує prisma/migrations до Turso (Prisma Migrate туди не підключається).
-//   DATABASE_URL=libsql://… TURSO_AUTH_TOKEN=… node scripts/migrate-turso.mjs
+/* eslint-disable n/no-process-env, no-console */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +20,6 @@ export async function migrate(client, directory, log = () => undefined) {
     if (!/^[0-9a-z_]+$/i.test(name)) throw new Error(`Unexpected migration name: ${name}`);
     const sql = readFileSync(join(directory, name, 'migration.sql'), 'utf8');
     const record = `INSERT INTO "_ytb_migrations" VALUES ('${name}', datetime('now'));`;
-    // PRAGMA foreign_keys не діє всередині транзакції, тож перебудову таблиць не загортаємо.
     const script = /PRAGMA\s+foreign_keys/i.test(sql)
       ? `${sql}\n;${record}`
       : `BEGIN;\n${sql}\n;${record}\nCOMMIT;`;

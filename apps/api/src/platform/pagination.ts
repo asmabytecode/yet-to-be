@@ -1,9 +1,5 @@
 import type { ListResponse, PaginationQuery } from '@yet-to-be/shared';
 
-/**
- * Аргументи курсорної пагінації Prisma. Беремо на один запис більше, щоб знати, чи є
- * наступна сторінка, не рахуючи всю таблицю.
- */
 export function pageArgs(query: PaginationQuery): {
   take: number;
   cursor?: { id: string };
@@ -14,7 +10,6 @@ export function pageArgs(query: PaginationQuery): {
     : { take: query.limit + 1, cursor: { id: query.cursor }, skip: 1 };
 }
 
-/** Перетворює «limit + 1» рядків на сторінку з курсором наступної. */
 export function toPage<T extends { id: string }, R>(
   rows: T[],
   limit: number,

@@ -33,10 +33,6 @@ export interface Moderator {
 const notFound = (what: string) =>
   new AppException(404, ERROR_CODES.NOT_FOUND, `${what} not found`);
 
-/**
- * Адмін-дії над ідеями, пропозиціями (міст адмінка не змінює: проєкт лише у Львові). Кожна зміна пишеться в журнал у тій самій
- * транзакції, що й сама зміна (правило 18).
- */
 @Injectable()
 export class ModerationService {
   constructor(
@@ -49,8 +45,6 @@ export class ModerationService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
-
-  // ---------- Ідеї ----------
 
   async listIdeas(query: AdminIdeaQuery): Promise<ListResponse<AdminIdeaDto>> {
     const rows = await this.prisma.idea.findMany({
@@ -89,7 +83,6 @@ export class ModerationService {
 
   async updateIdea(actor: Moderator, id: string, input: UpdateIdeaInput): Promise<void> {
     const current = await this.ideas.requireAny(id);
-    // Фото адміністратор лише прибирає; чуже підставити не може.
     if (typeof input.coverAssetId === 'string' && input.coverAssetId !== current.coverAssetId) {
       throw new AppException(400, ERROR_CODES.VALIDATION_FAILED, 'Validation failed', [
         { path: 'coverAssetId', code: 'custom' },
@@ -154,8 +147,6 @@ export class ModerationService {
     });
   }
 
-  // ---------- Пропозиції допомоги ----------
-
   async listOffers(query: PaginationQuery): Promise<ListResponse<AdminOfferDto>> {
     const rows = await this.prisma.helpOffer.findMany({
       ...pageArgs(query),
@@ -176,7 +167,6 @@ export class ModerationService {
     }));
   }
 
-  /** Контакт — окреме право, і кожен перегляд лишається в журналі. */
   async offerContact(actor: Moderator, id: string): Promise<OfferContactDto> {
     const offer = await this.prisma.helpOffer.findUnique({ where: { id } });
     if (offer === null) throw notFound('Offer');
@@ -195,16 +185,12 @@ export class ModerationService {
     });
   }
 
-  // ---------- Міста ----------
-
   async listCities(): Promise<CityDto[]> {
     const rows = await this.prisma.city.findMany();
     return rows
       .map((row) => ({ id: row.id, name: row.name }))
       .sort((a, b) => a.name.localeCompare(b.name, 'uk'));
   }
-
-  // ---------- Внутрішнє ----------
 
   private async resolve(ideaId: string, tx: Prisma.TransactionClient): Promise<void> {
     await tx.ideaReport.updateMany({

@@ -18,7 +18,6 @@ const KINDS = {
   system: { color: 'bg-paper', icon: 'spark' },
 } as const;
 
-/** Екран 19 «Сповіщення». */
 export function NotificationsPage() {
   const { t } = useTranslation();
   const refresh = useRefreshCommunity();

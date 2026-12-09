@@ -15,17 +15,12 @@ const CHECK_EVERY_MS = 60 * 60 * 1000;
 const BATCH = 200;
 const PLURAL = new Intl.PluralRules('uk');
 
-/** «1 людина зацікавилась», «3 людини зацікавились», «12 людей зацікавились». */
 export function growthText(count: number): string {
   const form = PLURAL.select(count);
   if (form === 'one') return `+${String(count)} людина зацікавилась`;
   return `+${String(count)} ${form === 'few' ? 'людини' : 'людей'} зацікавились`;
 }
 
-/**
- * Раз на тиждень автор дізнається, скільки людей додалось до його ідеї.
- * Перевірка щогодини в процесі API, а на Vercel — щодня з cron; `digestAt` не дає надіслати двічі.
- */
 @Injectable()
 export class InterestDigestService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(InterestDigestService.name);
@@ -67,7 +62,6 @@ export class InterestDigestService implements OnModuleInit, OnModuleDestroy {
       take: BATCH,
     });
     for (const idea of due) {
-      // Умовне оновлення: паралельний запуск не надішле те саме вдруге.
       const { count } = await this.prisma.idea.updateMany({
         where: { id: idea.id, digestAt: idea.digestAt },
         data: { digestAt: now },

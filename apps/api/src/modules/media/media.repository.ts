@@ -20,7 +20,6 @@ export class MediaRepository {
     return this.prisma.mediaAsset.findFirst({ where: { id, deletedAt: null } });
   }
 
-  /** Готові (ready) й не видалені файли за списком id — для публічних сторінок. */
   findReady(ids: readonly string[]): Promise<MediaAsset[]> {
     if (ids.length === 0) return Promise.resolve([]);
     return this.prisma.mediaAsset.findMany({
@@ -39,7 +38,6 @@ export class MediaRepository {
     });
   }
 
-  /** Кількість і обсяг завантажень користувача з певного моменту (квоти). */
   async usageSince(userId: string, since: Date): Promise<{ count: number; bytes: number }> {
     const result = await this.prisma.mediaAsset.aggregate({
       where: { uploadedById: userId, createdAt: { gte: since } },

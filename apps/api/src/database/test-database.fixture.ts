@@ -6,7 +6,6 @@ import Database from 'better-sqlite3';
 import { PrismaService } from './prisma.service';
 import type { CreateUserInput } from './repositories/users.repository';
 
-/** Мінімальний валідний користувач для тестів репозиторіїв. */
 export function makeUserInput(
   suffix: string,
   overrides: Partial<CreateUserInput> = {},
@@ -23,15 +22,13 @@ export function makeUserInput(
 
 export interface TestDatabase {
   prisma: PrismaService;
-  /** Закриває з'єднання й видаляє тимчасові файли. */
   cleanup: () => Promise<void>;
 }
 
-/** Застосовує файли migration.sql з усіх підпапок prisma/migrations до порожнього файлу БД. */
 function applyMigrations(file: string): void {
   const migrationsDir = resolve(process.cwd(), 'prisma/migrations');
   const names = readdirSync(migrationsDir)
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- ім'я з readdirSync
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     .filter((name) => statSync(join(migrationsDir, name)).isDirectory())
     .sort();
   if (names.length === 0) {
@@ -40,7 +37,7 @@ function applyMigrations(file: string): void {
   const db = new Database(file);
   try {
     for (const name of names) {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- ім'я з readdirSync
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
       db.exec(readFileSync(join(migrationsDir, name, 'migration.sql'), 'utf8'));
     }
   } finally {
@@ -48,10 +45,6 @@ function applyMigrations(file: string): void {
   }
 }
 
-/**
- * Створює ізольовану SQLite-БД у тимчасовій директорії зі схемою з реальних міграцій.
- * Кожен тестовий файл отримує власну БД, тому тести можна безпечно запускати паралельно.
- */
 export async function createTestDatabase(): Promise<TestDatabase> {
   const dir = mkdtempSync(join(tmpdir(), 'yet-to-be-test-'));
   const file = join(dir, 'test.db');
@@ -69,7 +62,6 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   };
 }
 
-/** Очищує всі таблиці (у порядку, що поважає зовнішні ключі). */
 export async function clearDatabase(prisma: PrismaService): Promise<void> {
   await prisma.auditLog.deleteMany();
   await prisma.session.deleteMany();

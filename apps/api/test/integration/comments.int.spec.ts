@@ -41,7 +41,6 @@ describe('event comments (integration)', () => {
     expect((list.body as ListResponse<{ slug: string }>).items.map((item) => item.slug)).toContain(
       slug,
     );
-    // Подія без міста не губиться, коли в людини вибране місто.
     await ctx.db.prisma.event.update({ where: { id: eventId }, data: { cityId: null } });
     const again = await ctx.agent().get(`${API}/events`).query({ city: LVIV }).expect(200);
     expect((again.body as ListResponse<unknown>).items).toHaveLength(1);
@@ -73,7 +72,6 @@ describe('event comments (integration)', () => {
     const { id } = mine.body as CommentDto;
     await send(author, 'delete', `/events/${eventId}/comments/${id}`).expect(404);
     await send(reader, 'delete', `/events/${eventId}/comments/${id}`).expect(204);
-    // Звичайний учасник не дістанеться модерації.
     await send(reader, 'delete', `/admin/events/${eventId}/comments/${id}`).expect(403);
   });
 

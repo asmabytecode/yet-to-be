@@ -16,7 +16,6 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
 }
 
-/** Текст помилки: серверна несе готове повідомлення, клієнтська — тип проблеми zod. */
 function messageFor(error: FieldError, t: (key: string) => string): string {
   if (error.type === 'server' && error.message !== undefined && error.message !== '')
     return error.message;
@@ -25,7 +24,6 @@ function messageFor(error: FieldError, t: (key: string) => string): string {
   return translated === key ? t('validation.unknown') : translated;
 }
 
-/** Поле з підписом і помилкою; помилка зв'язана через aria-describedby й оголошується читачами екрана. */
 export function Field({ label, error, id, className, ref, ...props }: FieldProps) {
   const generated = useId();
   const inputId = id ?? generated;
@@ -95,7 +93,6 @@ export function TextAreaField({ label, error, id, className, ref, ...props }: Te
   );
 }
 
-/** Загальна помилка форми (не прив'язана до поля). */
 export function FormError({ message }: { message: string | null }) {
   if (message === null) return null;
   return (

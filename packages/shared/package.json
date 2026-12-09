@@ -1,6 +1,8 @@
 {
   "name": "@yet-to-be/shared",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Zod schemas, error codes and types shared by the API and the clients",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "main": "./dist/index.cjs",

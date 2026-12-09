@@ -16,7 +16,6 @@ import { Icon } from '../shared/ui/icons';
 import { Mascot } from '../shared/ui/mascot';
 import { Empty } from '../shared/ui/zine';
 
-/** Екран 06 «Огляд — Ідеї». */
 export function IdeasPage() {
   const { t } = useTranslation();
   const filters = useExploreFilters();
@@ -41,7 +40,7 @@ export function IdeasPage() {
       {query.isPending ? <Spinner label={t('app.loading')} /> : null}
       {query.isError ? <p role="alert">{errorMessage(query.error)}</p> : null}
       {query.isSuccess && list.length === 0 ? (
-        <Empty title={t('ideas.emptyTitle')} text={t('ideas.emptyText')} />
+        <Empty mood="cheeky" title={t('ideas.emptyTitle')} text={t('ideas.emptyText')} />
       ) : null}
       <ul className="grid gap-7 pt-2 md:grid-cols-2 lg:grid-cols-3">
         {list.map((idea, index) => (
@@ -61,8 +60,8 @@ export function IdeasPage() {
           {t('events.loadMore')}
         </Button>
       ) : null}
-      <section className="bg-lime text-ink border-ink relative !mt-12 -rotate-1 rounded-md border-2 px-[18px] pt-6 pb-5">
-        <Mascot body="pink" className="absolute -top-9 -right-2 w-24 rotate-12" />
+      <section className="bg-lime text-ink border-ink relative !mt-20 -rotate-1 rounded-md border-2 px-[18px] pt-6 pb-5">
+        <Mascot mood="riot" className="absolute -top-[76px] -right-2 w-28 rotate-6" />
         <p className="font-hand mb-4 -rotate-3 text-5xl leading-[0.85] font-bold">
           {t('ideas.ctaTag')}
         </p>

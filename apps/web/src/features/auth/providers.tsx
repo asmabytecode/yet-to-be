@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { GoogleButton } from './google-button';
 
-/** «— або —» і вхід через Google під обома формами. */
 export function Providers() {
   const { t } = useTranslation();
   const returnTo = safeReturnTo((useLocation().state as { from?: string } | null)?.from);

@@ -14,7 +14,6 @@ import { OAuthController } from './oauth/oauth.controller';
 import { OAuthService } from './oauth/oauth.service';
 import { TokenService } from './token.service';
 
-/** Guards (Throttler → CSRF → JWT) підключаються глобально в AppModule, щоб зафіксувати порядок. */
 @Module({
   imports: [DatabaseModule, CryptoModule, UsersModule, IamModule],
   controllers: [AuthController, OAuthController],
@@ -25,7 +24,6 @@ import { TokenService } from './token.service';
     OAuthService,
     GoogleOAuthProvider,
     {
-      // OAUTH_MOCK=true (лише test/development) підміняє Google локальним mock для E2E.
       provide: OAUTH_PROVIDER,
       inject: [AppConfigService, GoogleOAuthProvider],
       useFactory: (config: AppConfigService, google: GoogleOAuthProvider): OAuthProvider =>

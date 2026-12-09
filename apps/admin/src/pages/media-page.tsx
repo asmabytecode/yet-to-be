@@ -70,7 +70,6 @@ export function MediaPage() {
   const [target, setTarget] = useState<MediaAssetDto | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Поки є файли в обробці — тихо оновлюємо список, щоб статус змінився без перезавантаження.
   const processing = list.items.some((item) => item.status === 'processing');
   const { refetch } = list;
   useEffect(() => {

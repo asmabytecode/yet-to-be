@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Option } from '../../shared/ui/option';
 import { Sheet } from '../../shared/ui/sheet';
 
-/** Шторка «Твоє місто»; `all` — без фільтра за містом. */
 export function CityPicker({
   cities,
   selected,

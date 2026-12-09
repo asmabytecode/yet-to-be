@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-/** Коди помилок API. Стабільні рядки, на які спирається фронтенд (не залежить від тексту). */
 export const ERROR_CODES = {
   VALIDATION_FAILED: 'VALIDATION_FAILED',
   BAD_REQUEST: 'BAD_REQUEST',
@@ -46,7 +45,6 @@ export const ERROR_CODES = {
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
 
-/** Єдиний формат тіла помилки (без відлуння введених значень). */
 export const apiErrorSchema = z.object({
   statusCode: z.number().int(),
   code: z.string(),
@@ -62,7 +60,6 @@ export const PASSWORD_MAX_LENGTH = 128;
 
 export const emailSchema = z.email().max(254);
 
-/** Політика пароля: 10–128 символів, не лише пробіли. Перевірка зламаних паролів — на сервері. */
 export const passwordSchema = z
   .string()
   .min(PASSWORD_MIN_LENGTH)
@@ -71,7 +68,6 @@ export const passwordSchema = z
 
 export const displayNameSchema = z.string().trim().min(2).max(60);
 
-/** Нікнейми, схожі на службові, нікому не видаються. */
 export const RESERVED_HANDLES: readonly string[] = [
   'admin',
   'administrator',
@@ -81,7 +77,6 @@ export const RESERVED_HANDLES: readonly string[] = [
   'yet_to_be',
 ];
 
-/** Нікнейм без «@»: латиниця, цифри, крапка й підкреслення, 3–30 символів. */
 export const handleSchema = z
   .string()
   .trim()
@@ -89,7 +84,6 @@ export const handleSchema = z
   .regex(/^[a-z0-9][a-z0-9._]{1,28}[a-z0-9]$/)
   .refine((value) => !RESERVED_HANDLES.includes(value), 'This name is reserved');
 
-/** Строгі схеми: невідоме поле в тілі запиту → 400. */
 export const registerSchema = z
   .strictObject({
     email: emailSchema,
@@ -113,7 +107,6 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export const authProviderSchema = z.enum(['password', 'google']);
 export type AuthProvider = z.infer<typeof authProviderSchema>;
 
-/** Те, що API віддає про користувача. Ніколи — хеші, лічильники блокування, службові поля. */
 export const userDtoSchema = z.object({
   id: z.string(),
   email: z.string(),

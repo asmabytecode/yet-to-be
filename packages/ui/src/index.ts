@@ -1,4 +1,3 @@
-// Спільні компоненти й клієнт API для web і admin. Без inline-стилів і сирого HTML (строгий CSP).
 export { Badge } from './badge';
 export { Button, linkButtonClass } from './button';
 export { Card, Spinner } from './card';

@@ -44,7 +44,6 @@ function Blocks({ blocks }: { blocks: PublicEventBlock[] }) {
   return (
     <>
       {texts.map((block, index) => (
-        // У публічному DTO блоки без id; порядок фіксований сервером, тож індекс — стабільний ключ.
         <SafeMarkdown key={String(index)}>{block.body}</SafeMarkdown>
       ))}
       {agenda.length === 0 ? null : (
@@ -115,7 +114,6 @@ function Blocks({ blocks }: { blocks: PublicEventBlock[] }) {
   );
 }
 
-/** Велика обкладинка: фото організатора або намальований постер. */
 function Hero({ event, was }: { event: PublicEventDto; was: boolean }) {
   const { t } = useTranslation();
   const photo = event.cover?.lg ?? event.cover?.md;
@@ -148,7 +146,6 @@ function Hero({ event, was }: { event: PublicEventDto; was: boolean }) {
 
 const META = 'text-ink/70 flex items-center gap-1.5 font-mono text-[10px] uppercase';
 
-/** Квиток із датою, місцем і умовами. */
 function DetailTicket({ event, registered }: { event: PublicEventDto; registered: boolean }) {
   const { t } = useTranslation();
   const date = stubParts(event.startsAt, event.timezone);

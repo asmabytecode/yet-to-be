@@ -1,6 +1,4 @@
 /* global self, caches */
-// Service worker: оболонка сайту без мережі та push-сповіщення.
-// VERSION і FILES підставляє збірка (vite.config.ts).
 const VERSION = '__VERSION__';
 const FILES = self.__FILES__;
 const CACHE = `ytb-${VERSION}`;
@@ -29,11 +27,9 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  // API, фото й адмінка — лише з мережі: особисті дані на пристрої не зберігаються.
   if (/^\/(api|media|admin)(\/|$)/.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
-    // Спершу мережа, щоб після деплою була нова версія.
     event.respondWith(fetch(request).catch(() => caches.match('/index.html')));
   } else if (FILES.includes(url.pathname)) {
     event.respondWith(caches.match(url.pathname).then((hit) => hit ?? fetch(request)));
@@ -55,7 +51,6 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = new URL(event.notification.data.url, self.location.origin);
-  // Лише власний сайт.
   const href = target.origin === self.location.origin ? target.href : self.location.origin;
   event.waitUntil(
     self.clients.matchAll({ type: 'window' }).then(async (windows) => {

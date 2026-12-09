@@ -12,7 +12,6 @@ import { Icon } from '../../shared/ui/icons';
 import { useCommunityState } from '../community/hooks';
 import { GoButton } from './go-button';
 
-/** Колір корінця за категорією (паперовий замінено на лайм, як у прототипі). */
 const STUBS: Record<Category, string> = {
   music: 'bg-pink',
   art: 'bg-lime',
@@ -24,7 +23,6 @@ const STUBS: Record<Category, string> = {
   other: 'bg-lime',
 };
 
-/** Частини дати в поясі події для корінця квитка. */
 export function stubParts(iso: string, timeZone: string) {
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('uk-UA', { timeZone, ...options }).format(new Date(iso));
@@ -36,7 +34,6 @@ export function stubParts(iso: string, timeZone: string) {
   };
 }
 
-/** Умови входу людською мовою або null, якщо не вказані. */
 export function entryText(event: Pick<PublicEventSummary, 'entry' | 'price'>): string | null {
   if (event.entry === null) return null;
   if (event.price === null) return ENTRY_LABELS[event.entry];
@@ -48,7 +45,6 @@ export function entryText(event: Pick<PublicEventSummary, 'entry' | 'price'>): s
 
 const META = 'text-ink/70 flex items-center gap-1.5 font-mono text-[10px] uppercase';
 
-/** Квиток події: корінець із датою, вирізи, умови, штрихкод і «Я піду». */
 export function Ticket({ event }: { event: PublicEventSummary }) {
   const { t } = useTranslation();
   const { data: state } = useCommunityState();

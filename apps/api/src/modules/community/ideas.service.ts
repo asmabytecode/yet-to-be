@@ -55,7 +55,6 @@ export class IdeasService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    // Фото, на яке посилається жива ідея, не видаляється з медіатеки.
     this.mediaUsage.register(
       async (assetId) =>
         (await this.prisma.idea.count({ where: { coverAssetId: assetId, deletedAt: null } })) > 0,
@@ -112,7 +111,6 @@ export class IdeasService implements OnModuleInit {
         });
         return await this.view.view(idea);
       } catch (error) {
-        // Паралельне створення взяло той самий номер — беремо наступний.
         if (!isUniqueViolation(error) || attempt >= NUMBER_ATTEMPTS) throw error;
       }
     }
@@ -132,7 +130,6 @@ export class IdeasService implements OnModuleInit {
     return this.view.view(idea);
   }
 
-  /** Спільне для автора й адміністратора: кожне поле перелічено явно. */
   async changes(current: Idea, input: UpdateIdeaInput): Promise<Prisma.IdeaUpdateInput> {
     if (input.cityId !== undefined) await this.assertCity(input.cityId);
     const data: Prisma.IdeaUpdateInput = {
@@ -167,7 +164,6 @@ export class IdeasService implements OnModuleInit {
     await this.erase(id);
   }
 
-  /** М'яке видалення; пропозиції з контактами та інтерес стираються одразу. */
   async erase(id: string, tx?: Prisma.TransactionClient): Promise<void> {
     const run = async (client: Prisma.TransactionClient) => {
       await client.helpOffer.deleteMany({ where: { ideaId: id } });
@@ -220,20 +216,17 @@ export class IdeasService implements OnModuleInit {
     });
   }
 
-  /** Автор призначає дату: з ідеї створюється опублікована подія. */
   async schedule(userId: string, id: string, input: ScheduleIdeaInput): Promise<{ slug: string }> {
     const idea = await this.view.requireOwn(userId, id);
     if (idea.hiddenAt !== null) throw conflict('Idea is hidden');
     const startsAt = new Date(input.startsAt);
     if (startsAt <= this.clock.now()) throw invalid('startsAt', 'too_small');
 
-    // Повторно призначити можна лише подію, яку скасував сам автор.
     const previous = idea.eventId;
     if (previous !== null && !(await this.view.cancelledByAuthor(idea))) {
       throw conflict('Already scheduled');
     }
 
-    // Спершу «займаємо» ідею: два паралельні запити не створять дві події.
     const eventId = randomUUID();
     const { count } = await this.prisma.idea.updateMany({
       where: { id, eventId: previous, deletedAt: null },
@@ -287,7 +280,6 @@ export class IdeasService implements OnModuleInit {
     return { slug };
   }
 
-  /** Автор переносить свою подію; записані отримують сповіщення. */
   async reschedule(
     userId: string,
     id: string,
@@ -322,7 +314,6 @@ export class IdeasService implements OnModuleInit {
     });
   }
 
-  /** Подія з моєї ідеї; приховану ідею (і її подію) автор не змінює. */
   private async requireOwnEvent(userId: string, id: string): Promise<string> {
     const idea = await this.view.requireOwn(userId, id);
     if (idea.hiddenAt !== null) throw conflict('Idea is hidden');
@@ -358,7 +349,6 @@ export class IdeasService implements OnModuleInit {
     };
   }
 
-  /** «Браслети · цікавила»: майбутні події з ідей, які мене цікавили. */
   async listInterestEvents(userId: string): Promise<PublicEventSummary[]> {
     const { interestedEventIds } = await this.state(userId);
     const events = await this.prisma.event.findMany({
@@ -407,7 +397,6 @@ export class IdeasService implements OnModuleInit {
     return { idea };
   }
 
-  /** «Моє → Цікавить»: приховані й видалені ідеї не показуються. */
   async listInterested(userId: string): Promise<IdeaDto[]> {
     const rows = await this.prisma.ideaInterest.findMany({
       where: { userId, idea: { deletedAt: null, hiddenAt: null } },
@@ -458,7 +447,6 @@ export class IdeasService implements OnModuleInit {
     }
   }
 
-  /** Для інших сервісів модуля. */
   async requireAny(id: string): Promise<Idea> {
     const idea = await this.prisma.idea.findFirst({ where: { id, deletedAt: null } });
     if (idea === null) throw ideaNotFound();

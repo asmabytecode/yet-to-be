@@ -9,13 +9,12 @@ import { Sticker, TapeStrip } from '../shared/ui/decor';
 import { Icon } from '../shared/ui/icons';
 import { Mascot } from '../shared/ui/mascot';
 
-/** Три екрани з прототипу: кольори, стрічки й наліпки поверх маскота. */
 const STEPS = [
   {
     key: 'one',
     background: 'bg-pink',
     accent: 'text-lime',
-    mascot: 'lime',
+    mascot: 'cheeky',
     tilt: '-rotate-6',
     tapes: [
       { text: 'YET TO BE', className: 'bg-lime top-10 -left-5 w-[220px] -rotate-12' },
@@ -27,7 +26,7 @@ const STEPS = [
     key: 'two',
     background: 'bg-lime',
     accent: 'text-pink',
-    mascot: 'pink',
+    mascot: 'rebel',
     tilt: 'rotate-2',
     tapes: [
       { text: 'ДОПОМОГА', className: 'bg-pink top-[60px] -right-6 w-[220px] rotate-[10deg]' },
@@ -42,7 +41,7 @@ const STEPS = [
     key: 'three',
     background: 'bg-flame',
     accent: 'text-paper',
-    mascot: 'lime',
+    mascot: 'riot',
     tilt: 'rotate-[10deg]',
     tapes: [
       { text: 'АФІША', className: 'bg-lime top-[50px] -left-8 w-[200px] -rotate-[9deg]' },
@@ -52,7 +51,6 @@ const STEPS = [
   },
 ] as const;
 
-/** Екрани 01–03: показуються гостю лише при першому візиті. */
 export function OnboardingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -62,7 +60,6 @@ export function OnboardingPage() {
 
   const finish = () => {
     markOnboardingSeen();
-    // Повторний перегляд із профілю повертає в профіль, перший візит — на реєстрацію.
     void navigate(user ? '/profile' : '/register', { replace: true });
   };
 
@@ -86,10 +83,6 @@ export function OnboardingPage() {
           >
             {splat(index * 97 + 3)}
           </svg>
-          <Mascot
-            body={step.mascot}
-            className={cn('absolute top-11 left-1/2 w-[210px] -translate-x-1/2', step.tilt)}
-          />
           {step.tapes.map((tape) => (
             <TapeStrip
               key={tape.text}
@@ -97,6 +90,10 @@ export function OnboardingPage() {
               className={cn('absolute', tape.className)}
             />
           ))}
+          <Mascot
+            mood={step.mascot}
+            className={cn('absolute top-11 left-1/2 w-[260px] -translate-x-1/2', step.tilt)}
+          />
           {step.stickers.map((sticker) => (
             <Sticker key={sticker.text} className={cn('absolute', sticker.className)}>
               {sticker.text}

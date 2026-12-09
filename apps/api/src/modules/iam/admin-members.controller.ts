@@ -17,7 +17,6 @@ import { CurrentAccess, RequirePermission, RequireStepUp } from '../../platform/
 
 const idSchema = z.uuid();
 
-/** Команда адмінки: хто має які ролі. */
 @AdminController('members')
 export class AdminMembersController {
   constructor(@Inject(IamService) private readonly iam: IamService) {}

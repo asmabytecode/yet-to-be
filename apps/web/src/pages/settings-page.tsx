@@ -8,11 +8,10 @@ import { SessionsList } from '../features/profile/sessions-list';
 import { BackButton } from '../shared/ui/decor';
 import { Card } from '../shared/ui/card';
 
-/** Налаштування акаунта: дані, пароль, прив'язані акаунти, сесії. */
 export function SettingsPage() {
   const { t } = useTranslation();
   const { data: user } = useSession();
-  if (user === null || user === undefined) return null; // ProtectedRoute гарантує користувача
+  if (user === null || user === undefined) return null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">

@@ -5,7 +5,6 @@ import { errorMessage } from '../../shared/api/errors';
 import { Spinner } from '../../shared/ui/card';
 import { eventsApi, formatEventDate, MY_REGISTRATIONS_KEY } from './api';
 
-/** «Мої записи» в профілі: найближчі події спершу. */
 export function MyRegistrations() {
   const { t } = useTranslation();
   const query = useQuery({ queryKey: MY_REGISTRATIONS_KEY, queryFn: eventsApi.mine });

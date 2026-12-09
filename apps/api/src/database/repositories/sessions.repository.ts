@@ -10,16 +10,13 @@ import { PrismaService } from '../prisma.service';
 
 export interface CreateSessionInput {
   userId: string;
-  /** Спільний id ланцюжка ротацій. */
   familyId: string;
-  /** SHA-256 refresh-токена; відкритий токен у БД не потрапляє. */
   refreshTokenHash: string;
   expiresAt: Date;
   userAgent: string | null;
   ipHash: string | null;
 }
 
-/** Refresh-сесії з ротацією та відкликанням. Час передається явно — це спрощує тести. */
 @Injectable()
 export class SessionsRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -39,22 +36,15 @@ export class SessionsRepository {
     return this.prisma.session.findUnique({ where: { refreshTokenHash } });
   }
 
-  /** Активна сесія: не відкликана й не прострочена. Використовується guard-ом access-токена. */
   findActiveById(id: string, now: Date): Promise<Session | null> {
     return this.prisma.session.findFirst({
       where: { id, revokedAt: null, expiresAt: { gt: now } },
     });
   }
 
-  /**
-   * Атомарно замінює стару сесію новою: створює нову, а стару позначає відкликаною
-   * з посиланням на заміну. Якщо стара сесія не існує — транзакція відкочується.
-   */
   async rotate(oldSessionId: string, next: CreateSessionInput, now: Date): Promise<Session> {
     try {
       return await this.prisma.$transaction(async (tx) => {
-        // Підтвердження MFA і step-up переходять у нову сесію ланцюжка (інакше адміна
-        // просили б вводити код після кожного оновлення токена).
         const old = await tx.session.findUniqueOrThrow({
           where: { id: oldSessionId },
           select: { mfaVerifiedAt: true, stepUpAt: true },
@@ -79,7 +69,6 @@ export class SessionsRepository {
     }
   }
 
-  /** Позначає сесію як підтверджену MFA та/або нещодавнім step-up. */
   async markVerified(
     id: string,
     flags: { mfaVerifiedAt?: Date | null; stepUpAt?: Date | null },
@@ -87,7 +76,6 @@ export class SessionsRepository {
     await this.prisma.session.update({ where: { id }, data: flags });
   }
 
-  /** Відкликає одну сесію (якщо вона ще активна). Повертає true, якщо щось змінилось. */
   async revoke(id: string, now: Date): Promise<boolean> {
     const { count } = await this.prisma.session.updateMany({
       where: { id, revokedAt: null },
@@ -96,7 +84,6 @@ export class SessionsRepository {
     return count > 0;
   }
 
-  /** Відкликає весь ланцюжок ротацій (реакція на повторне використання refresh-токена). */
   async revokeFamily(familyId: string, now: Date): Promise<number> {
     const { count } = await this.prisma.session.updateMany({
       where: { familyId, revokedAt: null },
@@ -105,7 +92,6 @@ export class SessionsRepository {
     return count;
   }
 
-  /** Відкликає всі сесії користувача ("вийти скрізь", зміна пароля). */
   async revokeAllForUser(userId: string, now: Date): Promise<number> {
     const { count } = await this.prisma.session.updateMany({
       where: { userId, revokedAt: null },
@@ -114,7 +100,6 @@ export class SessionsRepository {
     return count;
   }
 
-  /** Відкликає всі сесії користувача, крім поточної (зміна пароля). */
   async revokeOthersForUser(userId: string, exceptSessionId: string, now: Date): Promise<number> {
     const { count } = await this.prisma.session.updateMany({
       where: { userId, revokedAt: null, id: { not: exceptSessionId } },
@@ -130,7 +115,6 @@ export class SessionsRepository {
     });
   }
 
-  /** Прибирає прострочені сесії. Повертає кількість видалених. */
   async deleteExpired(now: Date): Promise<number> {
     const { count } = await this.prisma.session.deleteMany({ where: { expiresAt: { lt: now } } });
     return count;

@@ -12,7 +12,6 @@ import {
 import { useToast } from '../../shared/ui/toast';
 import { useSession } from '../auth/use-session';
 
-/** Перемикач push-сповіщень. Не показується гостям і там, де push неможливий. */
 export function PushRow({
   className,
   hintClassName,

@@ -10,14 +10,8 @@ export class UploadError extends Error {
   }
 }
 
-/** Ім'я єдиного дозволеного поля форми. */
 export const UPLOAD_FIELD = 'file';
 
-/**
- * Читає РІВНО один файл з multipart/form-data у пам'ять з жорстким лімітом розміру: будь-яке
- * інше поле чи другий файл — відмова. Ім'я файлу клієнта ігнорується (не зберігається й не
- * логується). Результат повертається лише коли і парсер, і потік файлу завершились.
- */
 export function readSingleFile(req: Request, maxBytes: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     let parser: busboy.Busboy;

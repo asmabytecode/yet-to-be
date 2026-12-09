@@ -19,11 +19,6 @@ export interface SessionTokens {
   csrfToken: string;
 }
 
-/**
- * Cookies сесії. Access і refresh — httpOnly (JS не бачить), CSRF-токен — читається JS
- * і дублюється в заголовку (double-submit). Через https імена мають префікси __Host-/__Secure-
- * і атрибут Secure; через http (лише localhost, див. env.schema) — без них, інакше браузер їх відкине.
- */
 @Injectable()
 export class AuthCookies {
   readonly names: { access: string; refresh: string; csrf: string; oauth: string };
@@ -46,7 +41,6 @@ export class AuthCookies {
       : { access: 'ytb_at', refresh: 'ytb_rt', csrf: 'ytb_csrf', oauth: 'yt_oauth' };
     this.accessMaxAgeMs = ttlToSeconds(config.auth.jwtAccessTtl) * 1000;
     this.refreshMaxAgeMs = config.auth.refreshTokenTtlDays * 86_400_000;
-    // Refresh-cookie надсилається браузером лише на auth-маршрути.
     this.refreshPath = `/${config.app.apiPrefix}/v1/auth`;
   }
 
@@ -78,10 +72,6 @@ export class AuthCookies {
     res.clearCookie(this.names.csrf, { ...this.base(false), path: '/' });
   }
 
-  /**
-   * Тимчасова cookie потоку Google: підписана (COOKIE_SECRET), httpOnly, 10 хв.
-   * SameSite=Lax, а не Strict: інакше браузер не надішле її при поверненні з Google.
-   */
   setOAuthTransaction(res: Response, transaction: OAuthTransaction): void {
     res.cookie(this.names.oauth, JSON.stringify(transaction), {
       httpOnly: true,

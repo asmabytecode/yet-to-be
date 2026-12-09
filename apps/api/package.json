@@ -1,6 +1,8 @@
 {
   "name": "api",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "NestJS REST API: auth, community, events, media, notifications, web push",
+  "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "postinstall": "prisma generate",

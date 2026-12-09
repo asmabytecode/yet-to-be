@@ -13,11 +13,9 @@ const OAUTH_LIMIT = { default: { limit: 20, ttl: 60_000 } };
 const FAILURE_PATH = '/login?error=oauth_failed';
 const BLOCKED_PATH = '/login?error=account_blocked';
 const STATE_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
-/** Сторінка згоди mock-провайдера: без скриптів і стилів, форма лише на той самий origin. */
 const MOCK_CONSENT_CSP =
   "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
-/** Потік входу через Google. Обидва маршрути — GET, тому CSRF-перевірка їх не стосується. */
 @Controller('auth/google')
 export class OAuthController {
   private readonly logger = new Logger(OAuthController.name);
@@ -56,7 +54,6 @@ export class OAuthController {
       this.cookies.setSession(res, result.tokens);
       res.redirect(302, this.absolute(returnTo));
     } catch (error) {
-      // Деталі — лише в лог; у URL — тільки загальний код.
       this.logger.warn(
         `Google sign-in failed: ${error instanceof Error ? error.message : 'unknown'}`,
       );
@@ -65,10 +62,6 @@ export class OAuthController {
     }
   }
 
-  /**
-   * Лише для E2E (OAUTH_MOCK=true): імітація екрана згоди Google. В інших режимах маршрут
-   * відповідає 404, ніби його немає.
-   */
   @Public()
   @Throttle(OAUTH_LIMIT)
   @Get('mock-consent')
@@ -81,20 +74,21 @@ export class OAuthController {
     }
     const action = `/${this.config.app.apiPrefix}/v1/auth/google/callback`;
     res.setHeader('Content-Security-Policy', MOCK_CONSENT_CSP);
-    res.type('html').send(
-      [
-        '<!doctype html>',
-        '<html lang="en"><head><meta charset="utf-8"><title>Mock Google sign-in</title></head><body>',
-        '<h1>Mock Google sign-in</h1>',
-        '<p>E2E only. Real Google is not contacted.</p>',
-        `<form method="get" action="${action}">`,
-        // state перевірено регулярним виразом вище, тому безпечно вставляти в атрибут.
-        `<input type="hidden" name="state" value="${state}">`,
-        '<label for="code">Email</label> <input id="code" name="code" type="email" required>',
-        '<button type="submit">Continue</button>',
-        '</form></body></html>',
-      ].join(''),
-    );
+    res
+      .type('html')
+      .send(
+        [
+          '<!doctype html>',
+          '<html lang="en"><head><meta charset="utf-8"><title>Mock Google sign-in</title></head><body>',
+          '<h1>Mock Google sign-in</h1>',
+          '<p>E2E only. Real Google is not contacted.</p>',
+          `<form method="get" action="${action}">`,
+          `<input type="hidden" name="state" value="${state}">`,
+          '<label for="code">Email</label> <input id="code" name="code" type="email" required>',
+          '<button type="submit">Continue</button>',
+          '</form></body></html>',
+        ].join(''),
+      );
   }
 
   private absolute(path: string): string {

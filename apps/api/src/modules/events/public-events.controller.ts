@@ -41,11 +41,6 @@ const slugSchema = z
 const REGISTER_LIMIT = { default: { limit: 20, ttl: 60_000 } };
 const COMMENT_LIMIT = { default: { limit: 10, ttl: 60_000 } };
 
-/**
- * Публічні дані однакові для всіх відвідувачів: спільний кеш (CDN) може тримати їх 60 с,
- * а браузер щоразу перепитує (max-age=0) — після запису користувач одразу бачить нові місця.
- * Решта API лишається no-store (глобальний middleware).
- */
 function cachePublic(res: Response): void {
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
   res.removeHeader('Pragma');

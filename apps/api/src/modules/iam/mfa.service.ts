@@ -18,7 +18,6 @@ import { IamService } from './iam.service';
 import { MfaRepository } from './mfa.repository';
 import { generateRecoveryCode, generateTotpSecret, otpauthUri, verifyTotp } from './totp';
 
-/** Скільки діє повторне підтвердження (step-up) для критичних дій. */
 export const STEP_UP_TTL_MS = 5 * 60_000;
 const RECOVERY_CODES = 10;
 
@@ -35,10 +34,6 @@ export function isFreshStepUp(stepUpAt: Date | null, now: Date): boolean {
 const invalidCode = () =>
   new AppException(400, ERROR_CODES.MFA_INVALID_CODE, 'Invalid verification code');
 
-/**
- * Двофакторна автентифікація (TOTP) і повторне підтвердження критичних дій.
- * Помилки підтвердження — 400, а не 401: 401 у клієнті означає «сесія скінчилась».
- */
 @Injectable()
 export class MfaService {
   constructor(
@@ -122,11 +117,9 @@ export class MfaService {
     await this.mfa.enable(userId, step, hashes, now);
     await this.sessions.markVerified(sessionId, { mfaVerifiedAt: now, stepUpAt: now });
     await this.audit.record({ actorId: userId, action: ADMIN_AUDIT.MFA_ENABLE, ip });
-    // Коди показуються один раз; у БД — лише argon2-хеші.
     return { recoveryCodes };
   }
 
-  /** Підтвердження MFA в поточній сесії (заодно — step-up). */
   async verify(
     userId: string,
     sessionId: string,
@@ -155,7 +148,6 @@ export class MfaService {
     await this.audit.record({ actorId: userId, action: ADMIN_AUDIT.MFA_DISABLE, ip });
   }
 
-  /** Step-up паролем. Для акаунтів без пароля (лише Google) — тільки через TOTP. */
   async stepUpWithPassword(
     userId: string,
     sessionId: string,

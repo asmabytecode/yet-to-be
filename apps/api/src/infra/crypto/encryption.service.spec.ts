@@ -91,7 +91,6 @@ describe('EncryptionService', () => {
   });
 
   it('refuses keys of the wrong size or ids with unsafe characters', () => {
-    // 16 байтів у base64: пройде regex схеми env лише в обхід, тому перевіряємо напряму сервіс.
     const tooShort = {
       crypto: { keys: { k1: randomBytes(16).toString('base64') }, activeKeyId: 'k1' },
     };

@@ -15,19 +15,10 @@ export class DecryptionError extends Error {
   }
 }
 
-/**
- * AAD (additional authenticated data) прив'язує шифротекст до таблиці, поля й рядка:
- * значення не можна підмінити в іншому полі чи в іншого користувача.
- */
 export function buildAad(table: string, field: string, id: string): string {
   return `${table}.${field}.${id}`;
 }
 
-/**
- * Шифрування полів AES-256-GCM. Формат: v1:<keyId>:<iv>:<authTag>:<ciphertext> (base64url).
- * Ключі беруться лише з env; активний ключ шифрує, а розшифровувати можна будь-яким відомим —
- * так працює ротація ключів без простою.
- */
 @Injectable()
 export class EncryptionService {
   private readonly keys = new Map<string, Buffer>();

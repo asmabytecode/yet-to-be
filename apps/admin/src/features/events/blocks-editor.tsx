@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MediaSelect } from '../media/media-select';
 
-/** Редагований блок: id потрібен лише для ключів React, на сервер не йде. */
 interface DraftBlock {
   key: string;
   block: EventBlock;
@@ -31,7 +30,6 @@ function emptyBlock(type: EventBlockType): EventBlock {
   }
 }
 
-/** Порожні необов'язкові поля не надсилаємо: схема очікує або значення, або відсутність. */
 function compact(block: EventBlock): EventBlock {
   const data = Object.fromEntries(
     Object.entries(block.data).filter(([, value]) => value !== '' && value !== undefined),
@@ -39,10 +37,6 @@ function compact(block: EventBlock): EventBlock {
   return { ...block, data } as EventBlock;
 }
 
-/**
- * Список блоків наповнення: додати, змінити, переставити, прибрати. Зберігається одним
- * запитом (PUT /blocks) з версією події — паралельні правки не перезапишуть одна одну.
- */
 export function BlocksEditor({
   initial,
   onSave,

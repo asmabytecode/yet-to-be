@@ -1,9 +1,9 @@
 @import 'tailwindcss';
-/* Класи спільних компонентів (packages/ui) теж мають потрапити в CSS. */
+
 @source '../../../packages/ui/src';
-/* Шрифти лежать локально: CSP дозволяє лише font-src 'self'. */
+
 @import '@fontsource-variable/montserrat';
 @import '@fontsource-variable/onest';
 @import '@fontsource-variable/jetbrains-mono';
-/* Та сама тема, що на сайті. */
+
 @import '../../../packages/ui/src/theme.css';

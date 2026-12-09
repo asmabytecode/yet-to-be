@@ -1,6 +1,8 @@
 {
   "name": "web",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Public site and installable PWA",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "scripts": {

@@ -13,7 +13,6 @@ import { Spinner } from '../shared/ui/card';
 import { Icon } from '../shared/ui/icons';
 import { chip, Empty } from '../shared/ui/zine';
 
-/** Екран 07 «Огляд — Афіша». Пошук і «Коли» фільтрують на клієнті. */
 export function EventsPage() {
   const { t } = useTranslation();
   const filters = useExploreFilters();
@@ -30,8 +29,6 @@ export function EventsPage() {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
   const needle = useDebounced(search.trim().toLowerCase());
-  // shortcut: фільтр клієнтський, тож під час нього догружаємо всі сторінки;
-  // коли подій стануть сотні — перенести пошук і дати на сервер.
   const filtering = needle !== '' || when !== 'all';
   const { hasNextPage, isFetching, isError, fetchNextPage } = query;
   useEffect(() => {

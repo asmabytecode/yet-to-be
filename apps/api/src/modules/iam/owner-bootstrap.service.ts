@@ -12,10 +12,6 @@ export interface OwnerGrantResult {
   alreadyOwner: boolean;
 }
 
-/**
- * Призначення власника — лише з командного рядка на сервері (`pnpm owner:grant <email>`),
- * ніколи через HTTP. Власник один; змінити його через API неможливо.
- */
 @Injectable()
 export class OwnerBootstrapService {
   constructor(

@@ -13,18 +13,13 @@ import { PrismaService } from '../prisma.service';
 import type { CreateSessionInput } from './sessions.repository';
 
 export interface CreateUserInput {
-  /** id генерується застосунком заздалегідь: він потрібен як частина AAD при шифруванні. */
   id: string;
-  /** Уже зашифрований email (шифрування — відповідальність сервісного шару). */
   emailEncrypted: string;
   emailBlindIndex: string;
-  /** null для акаунтів, створених лише через Google. */
   passwordHash: string | null;
   displayName: string;
-  /** Не заданий — репозиторій підбере вільний за іменем. */
   handle?: string;
   cityId?: string;
-  /** Для акаунтів, створених через Google (email підтверджено провайдером). */
   emailVerifiedAt?: Date;
 }
 
@@ -53,7 +48,6 @@ interface UserUpdate extends ProfileUpdate {
   lockedUntil?: Date | null;
 }
 
-/** Доступ до таблиці users. Репозиторій не шифрує й не хешує: він зберігає готові значення. */
 @Injectable()
 export class UsersRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -69,7 +63,6 @@ export class UsersRepository {
     }
   }
 
-  /** Атомарно створює користувача разом із першою сесією (реєстрація). */
   async createWithSession(
     input: CreateUserInput,
     session: Omit<CreateSessionInput, 'userId'>,
@@ -89,7 +82,6 @@ export class UsersRepository {
     }
   }
 
-  /** Створює Google-користувача, його першу сесію та зв'язок з провайдером в одній транзакції. */
   async createOAuthUser(
     input: CreateUserInput,
     session: Omit<CreateSessionInput, 'userId'>,
@@ -119,7 +111,6 @@ export class UsersRepository {
     return (await this.prisma.city.count({ where: { id } })) > 0;
   }
 
-  /** Відображувані імена за id (для журналу й списків адмінки). */
   async findDisplayNames(ids: readonly string[]): Promise<Map<string, string>> {
     if (ids.length === 0) return new Map();
     const rows = await this.prisma.user.findMany({
@@ -129,7 +120,6 @@ export class UsersRepository {
     return new Map(rows.map((row) => [row.id, row.displayName]));
   }
 
-  /** Ім'я та нікнейм за id — підпис автора на флаєрах. */
   async findAuthors(
     ids: readonly string[],
   ): Promise<Map<string, { displayName: string; handle: string }>> {
@@ -186,7 +176,6 @@ export class UsersRepository {
     return this.update(id, { lastLoginAt: at });
   }
 
-  /** Фіксує невдалу спробу входу; lockedUntil = null, якщо блокування ще не потрібне. */
   recordLoginFailure(id: string, failedLogins: number, lockedUntil: Date | null): Promise<User> {
     return this.update(id, { failedLogins, lockedUntil });
   }
@@ -195,7 +184,6 @@ export class UsersRepository {
     return this.update(id, { failedLogins: 0, lockedUntil: null });
   }
 
-  /** Видаляє користувача; сесії й OAuth-акаунти видаляються каскадом, журнал аудиту лишається. */
   async delete(id: string): Promise<void> {
     try {
       await this.prisma.user.delete({ where: { id } });

@@ -3,8 +3,6 @@ title = "YET TO BE gitleaks config"
 [extend]
 useDefault = true
 
-# NOTE: gitleaks uses the RE2 engine, which has no lookahead/lookbehind.
-# Placeholders ("change-me") are excluded via a rule-level allowlist instead.
 [[rules]]
 id = "yettobe-env-secret"
 description = "Hard-coded application secret"

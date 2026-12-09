@@ -30,7 +30,6 @@ export const communityApi = {
   offerContact: (id: string) => request<OfferContactDto>(`/admin/offers/${id}/contact`),
   removeOffer: (id: string) => request<undefined>(`/admin/offers/${id}`, { method: 'DELETE' }),
 
-  /** Публічний список — для випадних списків без права керувати містами. */
   publicCities: () => request<CityDto[]>('/cities'),
 
   notify: (body: SendNotificationInput) =>

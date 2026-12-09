@@ -55,7 +55,6 @@ test.describe('спільнота', () => {
     await helper.goto('/notifications');
     await expect(helper.getByText(new RegExp(title)).first()).toBeVisible();
 
-    // Чужа подія видна в афіші, на неї можна записатися й прокоментувати.
     await helper.goto('/events');
     await helper.getByRole('link', { name: title }).first().click();
     await expect(helper).toHaveURL(eventUrl);

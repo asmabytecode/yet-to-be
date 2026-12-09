@@ -3,7 +3,6 @@ import { setupServer } from 'msw/node';
 
 const empty = () => HttpResponse.json({ items: [], nextCursor: null });
 
-/** Порожні відповіді за замовчуванням для запитів, які сторінки роблять «попутно». */
 export const server = setupServer(
   http.get('*/api/v1/cities', () => HttpResponse.json([])),
   http.get('*/api/v1/ideas', empty),

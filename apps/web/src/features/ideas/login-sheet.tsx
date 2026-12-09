@@ -7,16 +7,13 @@ import { btnOutline } from '../../shared/ui/zine';
 import { forgetIntent, rememberIntent, type Intent } from '../auth/intent';
 import { GoogleButton } from '../auth/google-button';
 
-/** Екран 21 «Шторка — Увійди»: гостьова спроба дії, яка потребує акаунта. */
 export function LoginSheet({
   onClose,
   intent,
   returnTo,
 }: {
   onClose: () => void;
-  /** Що виконати одразу після входу. */
   intent?: Intent | undefined;
-  /** Куди повернути після входу; типово — на цей самий екран. */
   returnTo?: string;
 }) {
   const { t } = useTranslation();
@@ -30,7 +27,7 @@ export function LoginSheet({
   return (
     <Sheet
       title={t('ideas.loginTitle')}
-      art={<Mascot body="lime" className="mb-1.5 w-[100px]" />}
+      art={<Mascot mood="cheeky" className="mb-1.5 w-[130px]" />}
       onClose={() => {
         forgetIntent();
         onClose();

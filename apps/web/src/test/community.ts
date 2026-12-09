@@ -73,7 +73,6 @@ export const NOTICE: NotificationDto = {
   createdAt: '2026-12-02T10:00:00.000Z',
 };
 
-/** Імітація API спільноти зі станом у пам'яті; `sent` — тіла запитів, що змінюють дані. */
 export function mockCommunity(
   options: { ideas?: IdeaDto[]; own?: OwnIdeaDto; notices?: NotificationDto[] } = {},
 ) {

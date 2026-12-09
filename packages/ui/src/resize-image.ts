@@ -1,18 +1,12 @@
 const MAX_SIDE = 1600;
-/** Більший файл перекодовуємо, навіть якщо сторони в межах: на Vercel ліміт запиту ~4,4 МБ. */
 const KEEP_BYTES = 3_000_000;
 
-/** Новий розмір або null, якщо фото й так не більше за межу. */
 export function targetSize(width: number, height: number) {
   const scale = MAX_SIDE / Math.max(width, height);
   if (scale >= 1) return null;
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
 
-/**
- * Зменшує фото до ~1600 px перед завантаженням. Якщо браузер не вміє — віддає оригінал:
- * сервер усе одно перевіряє й перекодовує файл.
- */
 export async function resizeImage(file: File): Promise<File> {
   if (typeof createImageBitmap !== 'function') return file;
   try {
@@ -28,9 +22,7 @@ export async function resizeImage(file: File): Promise<File> {
         canvas.toBlob(resolve, type, 0.85);
       });
     let blob = await encode('image/webp');
-    // Safari не кодує webp і віддає великий png, який не проходить ліміт: тоді беремо jpeg.
     if (blob?.type !== 'image/webp') {
-      // У jpeg немає прозорості: підкладаємо біле, інакше воно стане чорним.
       if (context) {
         context.globalCompositeOperation = 'destination-over';
         context.fillStyle = '#fff';
@@ -47,9 +39,6 @@ export async function resizeImage(file: File): Promise<File> {
   }
 }
 
-/**
- * Прев'ю щойно вибраного файлу, ще до перевірки на сервері. `data:`, а не `blob:`: так дозволяє CSP.
- */
 export function readPreview(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

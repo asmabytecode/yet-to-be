@@ -7,7 +7,6 @@ export const USER_STATUSES = ['active', 'blocked'] as const;
 export const userStatusSchema = z.enum(USER_STATUSES);
 export type UserStatus = z.infer<typeof userStatusSchema>;
 
-/** Пошук користувачів: за початком імені АБО за точним email (через blind index). */
 export const adminUserQuerySchema = paginationQuerySchema
   .extend({
     status: userStatusSchema.optional(),
@@ -35,7 +34,6 @@ export const adminUserDtoSchema = z.object({
 });
 export type AdminUserDto = z.infer<typeof adminUserDtoSchema>;
 
-/** Картка користувача. email — лише з правом users:read_pii (і кожен перегляд пишеться в журнал). */
 export const adminUserDetailDtoSchema = adminUserDtoSchema.extend({
   email: z.string().nullable(),
   blockReason: z.string().nullable(),

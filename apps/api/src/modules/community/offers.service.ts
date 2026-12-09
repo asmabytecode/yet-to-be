@@ -22,7 +22,6 @@ import { parseResources } from './idea.mapper';
 const aad = (field: 'message' | 'contact', offer: { ideaId: string; userId: string }) =>
   buildAad('help_offers', field, `${offer.ideaId}:${offer.userId}`);
 
-/** Пропозиції допомоги. Текст і контакт — лише зашифровані (правило 5). */
 @Injectable()
 export class OffersService {
   constructor(
@@ -61,7 +60,6 @@ export class OffersService {
       create: { ...key, ...data },
       update: data,
     });
-    // Повторне надсилання оновлює пропозицію, але не сповіщає автора вдруге.
     if (existing !== null) return;
     const names = await this.users.findDisplayNames([userId]);
     const types = input.types.map((type) => RESOURCE_LABELS[type].toLowerCase()).join(', ');
@@ -89,7 +87,6 @@ export class OffersService {
     }));
   }
 
-  /** Сторінка «Моя ініціатива»: лише автор бачить контакти; перегляд позначає пропозиції. */
   async ownIdea(userId: string, ideaId: string): Promise<OwnIdeaDto> {
     const idea = await this.view.requireOwn(userId, ideaId);
     const offers = await this.prisma.helpOffer.findMany({
@@ -123,7 +120,6 @@ export class OffersService {
     };
   }
 
-  /** Автор позначає ресурс знайденим; помічники з цим ресурсом отримують сповіщення. */
   async markCovered(userId: string, ideaId: string, resource: Resource): Promise<void> {
     const idea = await this.view.requireOwn(userId, ideaId);
     if (!parseResources(idea.resources).includes(resource)) {

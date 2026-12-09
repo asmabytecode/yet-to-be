@@ -9,7 +9,6 @@ import { validateEnv } from './env.schema';
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
-      // Корінь монорепо першим; .env поруч з API — запасний варіант.
       envFilePath: ['../../.env', '.env'],
       validate: (raw: Record<string, unknown>) => validateEnv(raw),
     }),

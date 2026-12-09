@@ -12,7 +12,6 @@ import { NavIcon, type NavIconName } from './nav-icon';
 const sideLink =
   'rounded-full px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider hover:text-lime';
 
-/** Пункт головного меню: на телефоні — іконка з підписом, на комп'ютері — пігулка. */
 function MainLink({
   to,
   icon,
@@ -44,7 +43,6 @@ function MainLink({
               className={cn(
                 'grid h-7 w-11 place-items-center rounded-full md:hidden',
                 (active ?? isActive) && icon !== 'create' && 'bg-ink text-lime',
-                // «Створити» за макетом — лаймова наліпка.
                 icon === 'create' && 'border-ink -rotate-6 rounded-lg border-2',
                 icon === 'create' &&
                   ((active ?? isActive) ? 'bg-ink text-lime' : 'bg-lime text-ink'),
@@ -66,12 +64,10 @@ export function AppLayout() {
   const { data: member } = useIsTeamMember(user?.id);
   const { pathname } = useLocation();
   const [askLogin, setAskLogin] = useState(false);
-  // «Огляд» повертає на ту вкладку (Ідеї чи Афіша), що була відкрита останньою.
   const [explore, setExplore] = useState('/ideas');
   if ((pathname === '/ideas' || pathname === '/events') && pathname !== explore) {
     setExplore(pathname);
   }
-  // На сторінках ідеї та події меню внизу замінює панель дій.
   const detail = /^\/(ideas|events)\/./.test(pathname);
 
   const logout = useLogout();
@@ -89,7 +85,6 @@ export function AppLayout() {
       >
         {t('app.skipToContent')}
       </a>
-      {/* На телефоні шапки немає: макет починається одразу з екрана. */}
       <header className="md:border-paper/20 md:border-b">
         <div className="mx-auto max-w-5xl md:flex md:flex-wrap md:items-center md:justify-between md:gap-3 md:px-4 md:py-3">
           <Link
@@ -98,7 +93,6 @@ export function AppLayout() {
           >
             {t('app.name')}
           </Link>
-          {/* Одна навігація на обидва розміри: головні пункти на телефоні закріплені знизу. */}
           <nav aria-label={t('nav.main')} className="contents">
             <ul
               className={cn(
@@ -117,7 +111,6 @@ export function AppLayout() {
                 icon="create"
                 label={t('nav.create')}
                 onClick={(event) => {
-                  // Гість бачить шторку «Увійди», а не окрему сторінку входу.
                   if (user !== null) return;
                   event.preventDefault();
                   setAskLogin(true);
@@ -129,7 +122,6 @@ export function AppLayout() {
             <div className="hidden items-center gap-2 md:ml-auto md:flex lg:ml-0">
               {user ? (
                 <>
-                  {/* px: рукописні літери виступають за свою ширину, і truncate їх зрізав. */}
                   <span
                     className="font-hand max-w-32 truncate px-1.5 text-xl lg:max-w-60"
                     title={t('nav.signedInAs')}
@@ -137,7 +129,6 @@ export function AppLayout() {
                     {user.displayName}
                   </span>
                   {member === true ? (
-                    // Адмінка — окремий застосунок під /admin/, тож звичайне посилання, не NavLink.
                     <a href="/admin/" className={sideLink}>
                       {t('nav.admin')}
                     </a>
@@ -156,7 +147,6 @@ export function AppLayout() {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-4 pt-3 pb-8 md:py-8">
-        {/* Ключ за шляхом: кожен новий екран виїжджає з анімацією. */}
         <div key={pathname} className="screen-in space-y-6">
           <Outlet />
         </div>

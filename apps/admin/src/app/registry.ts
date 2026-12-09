@@ -1,12 +1,7 @@
 import type { Permission } from '@yet-to-be/shared';
 
-/**
- * Реєстр розділів адмінки: шлях, пункт меню й потрібні права. Новий розділ = новий запис тут
- * + сторінка в routes.tsx; ядро (меню, гейти) підхоплює його автоматично.
- */
 export interface AdminSection {
   path: string;
-  /** Ключ у nav.* */
   label: string;
   permissions: Permission[];
 }

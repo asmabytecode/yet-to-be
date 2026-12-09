@@ -6,18 +6,15 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { API, type TestUser } from './support';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-/** Стан між запусками (gitignored): облікові дані власника й створених адміністраторів. */
 export const STATE_DIR = resolve(HERE, '../.e2e-state');
 export const OWNER_FILE = resolve(STATE_DIR, 'owner.json');
 export const ADMINS_FILE = resolve(STATE_DIR, 'admins.json');
 export const REPO_ROOT = resolve(HERE, '../../..');
 
 export interface OwnerState extends TestUser {
-  /** TOTP-секрет власника (роль owner вимагає MFA). */
   secret: string | null;
 }
 
-/** Адміністратори (системна роль admin, без обов'язкової MFA), створені в global-setup. */
 export function adminAccounts(): TestUser[] {
   if (!existsSync(ADMINS_FILE)) return [];
   return (JSON.parse(readFileSync(ADMINS_FILE, 'utf8')) as { admins: TestUser[] }).admins;
@@ -46,7 +43,6 @@ function base32Decode(input: string): Buffer {
   return Buffer.from(bytes);
 }
 
-/** TOTP (RFC 6238, SHA-1, 30 с, 6 цифр) — як у застосунку-автентифікаторі. */
 export function totp(secret: string, nowMs = Date.now()): string {
   const message = Buffer.alloc(8);
   message.writeBigUInt64BE(BigInt(Math.floor(nowMs / 30_000)));
@@ -61,7 +57,6 @@ async function csrf(request: APIRequestContext): Promise<string> {
   return ((await res.json()) as { csrfToken: string }).csrfToken;
 }
 
-/** Запит до API зі свіжим CSRF-токеном (cookies — спільні з браузерним контекстом). */
 export async function api(
   request: APIRequestContext,
   method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
@@ -81,7 +76,6 @@ export interface CreatedEvent {
   title: string;
 }
 
-/** Створює й публікує повну подію від імені користувача, що увійшов у `page`. */
 export async function publishEvent(
   page: Page,
   title: string,

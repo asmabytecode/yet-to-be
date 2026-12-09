@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { buildUser } from './support';
 
-// Стек має працювати з OAUTH_MOCK=true (docker-compose.e2e.yml): справжній Google не викликається.
 test('6. вхід через Google (mock) → профіль показує прив’язаний Google', async ({ page }) => {
   const { email } = buildUser();
   const name = email.split('@')[0] ?? '';

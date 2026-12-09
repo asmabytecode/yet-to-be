@@ -5,7 +5,6 @@ import { mockSession, renderApp, USER } from '../../test/render-app';
 
 const title = 'Квартирник на даху';
 
-// Node 22+ має власний localStorage, що перекриває jsdom-івський, тож підставляємо простий.
 beforeEach(() => {
   const store = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -51,7 +50,6 @@ describe('стрічка ідей', () => {
     mockSession(USER);
     mockCommunity();
     const { user } = renderApp('/ideas/i1');
-    // Чекаємо, доки завантажиться сесія: інакше клік вважатиметься гостьовим.
     await screen.findByRole('button', { name: 'Вийти' });
     await user.click(await screen.findByRole('button', { name: 'Хочу відвідати' }));
     expect(await screen.findByRole('button', { name: 'Цікавить' })).toBeInTheDocument();

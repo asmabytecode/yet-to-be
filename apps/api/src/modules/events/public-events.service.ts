@@ -20,21 +20,15 @@ import { EventsService, parseTags } from './events.service';
 
 const notFound = () => new AppException(404, ERROR_CODES.NOT_FOUND, 'Event not found');
 
-/** Скільки місць лишилось; null — без обмежень. */
 export function spotsLeft(event: Pick<Event, 'capacity' | 'registeredCount'>): number | null {
   return event.capacity === null ? null : Math.max(0, event.capacity - event.registeredCount);
 }
 
-/** Запис відкритий: подія опублікована, ще не почалась і має вільні місця. */
 export function registrationOpen(event: Event, now: Date): boolean {
   const left = spotsLeft(event);
   return event.status === 'published' && event.startsAt > now && (left === null || left > 0);
 }
 
-/**
- * Публічне представлення подій: лише поля для відвідувачів, id файлів замінено на URL готових
- * варіантів. Чернетки, архів і видалені події сюди не потрапляють (фільтр у репозиторії).
- */
 @Injectable()
 export class PublicEventsService {
   constructor(
@@ -105,7 +99,6 @@ export class PublicEventsService {
     };
   }
 
-  /** Короткі картки подій з обкладинками (один запит за всіма файлами). */
   async summaries(events: readonly Event[]): Promise<PublicEventSummary[]> {
     const covers = await this.media.publicImages(
       events.flatMap((event) => (event.coverAssetId === null ? [] : [event.coverAssetId])),

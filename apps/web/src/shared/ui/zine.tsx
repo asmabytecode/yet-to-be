@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn';
-import { Mascot } from './mascot';
+import { Mascot, type MascotMood } from './mascot';
 
-/** Спільні класи й дрібні блоки стилю «зін». */
 export const btnLime =
   'font-display bg-lime text-ink border-ink inline-flex h-12 items-center justify-center rounded-full border-2 px-6 text-sm font-black uppercase active:scale-97';
 export const btnOutline =
@@ -24,7 +23,6 @@ export const segment = (on: boolean): string =>
       : 'border-paper/20 text-paper/70',
   );
 
-/** Великий заголовок із рукописним тегом. */
 export function PageTitle({ title, tag }: { title: string; tag: string }) {
   return (
     <div className="pb-2">
@@ -37,15 +35,17 @@ export function PageTitle({ title, tag }: { title: string; tag: string }) {
 export function Empty({
   title,
   text,
+  mood = 'nonchalant',
   children,
 }: {
+  mood?: MascotMood;
   title: string;
   text: string;
   children?: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <Mascot body="lime" className="w-28" />
+      <Mascot mood={mood} className="w-36" />
       <h2 className="text-2xl font-black">{title}</h2>
       <p className="text-paper/60 max-w-sm text-sm">{text}</p>
       {children}

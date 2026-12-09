@@ -49,7 +49,6 @@ describe('public events & registrations (integration)', () => {
   const admin = (method: 'post' | 'patch' | 'put', path: string, body?: object) =>
     owner.agent[method](`${API}/admin/events${path}`).set('X-CSRF-Token', owner.csrf).send(body);
 
-  /** Створює й (за замовчуванням) публікує подію. */
   async function event(fields: object = {}, publish = true): Promise<AdminEventDetailDto> {
     const created = (
       await admin('post', '', { title: 'Подія для запису', ...complete, ...fields }).expect(201)
@@ -102,7 +101,6 @@ describe('public events & registrations (integration)', () => {
   describe('registration', () => {
     it('requires a session, is idempotent and frees the spot on cancel', async () => {
       const target = await event({ title: 'Запис і скасування', capacity: 3 });
-      // Токен — до створення POST: agent підставляє cookies у момент створення запиту.
       const guest = ctx.agent();
       const guestCsrf = await csrfToken(guest);
       await guest
@@ -132,7 +130,6 @@ describe('public events & registrations (integration)', () => {
         .body as ListResponse<MyRegistrationDto>;
       expect(empty.items).toEqual([]);
 
-      // Повторний запис після скасування використовує той самий рядок.
       expect(((await register(session, target.id).expect(201)).body as MyRegistrationDto).id).toBe(
         first.id,
       );

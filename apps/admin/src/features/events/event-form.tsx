@@ -17,7 +17,6 @@ import { communityApi, communityKeys } from '../../api/community-api';
 import { fromLocalInput, toLocalInput } from '../../shared/lists';
 import { MediaSelect } from '../media/media-select';
 
-/** Значення форми — рядки з полів вводу; перед відправкою перетворюються й перевіряються спільною схемою. */
 export interface EventFormValues {
   title: string;
   summary: string;
@@ -61,7 +60,6 @@ export function toFormValues(event: AdminEventDto | null): EventFormValues {
 
 const orNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
 
-/** Рядки форми → вхід API (ще не перевірений). */
 export function toEventInput(
   values: EventFormValues,
   cityId: string | null,
@@ -89,10 +87,6 @@ export function toEventInput(
   };
 }
 
-/**
- * Форма події. Ті самі правила, що на сервері (createEventSchema): помилка показується біля
- * поля ще до відправки. Незбережені зміни захищені від випадкового переходу зі сторінки.
- */
 export function EventForm({
   initial,
   pending,
@@ -108,7 +102,6 @@ export function EventForm({
   const form = useForm<EventFormValues>({ defaultValues: toFormValues(initial) });
   const { register, handleSubmit, setError, formState, reset, watch, setValue } = form;
 
-  // Місто одне (Львів): подія отримує його сама, без поля у формі.
   const cities = useQuery({
     queryKey: communityKeys.publicCities,
     queryFn: communityApi.publicCities,
@@ -135,7 +128,6 @@ export function EventForm({
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const field = String(issue.path[0] ?? 'title') as FieldPath<EventFormValues>;
-        // Тип = код zod: Field перекладає його через validation.* (невідомі коди → загальний текст).
         setError(field, { type: issue.code });
       }
       return;

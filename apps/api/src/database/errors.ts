@@ -1,6 +1,5 @@
 import { Prisma } from '../generated/prisma/client';
 
-/** Порушено унікальність (наприклад, email уже зайнятий). */
 export class UniqueConstraintError extends Error {
   constructor(public readonly field: string) {
     super(`Unique constraint violated: ${field}`);
@@ -8,7 +7,6 @@ export class UniqueConstraintError extends Error {
   }
 }
 
-/** Запис не знайдено під час оновлення чи видалення. */
 export class RecordNotFoundError extends Error {
   constructor(public readonly entity: string) {
     super(`${entity} not found`);

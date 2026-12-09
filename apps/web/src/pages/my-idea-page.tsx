@@ -24,7 +24,6 @@ import { btnLime, btnOutline } from '../shared/ui/zine';
 const TILT = ['-rotate-1', 'rotate-1', '-rotate-[0.6deg]'];
 const TAPES = ['bg-lime', 'bg-pink', 'bg-paper ring-ink ring-1'];
 
-/** Посилання на чат лише для коректного імені користувача Telegram. */
 function telegramLink({ contactType, contact }: OfferDto): string | null {
   const name = /^(?:@|https:\/\/t\.me\/)?([a-zA-Z0-9_]{5,32})$/.exec(contact.trim())?.[1];
   return contactType === 'telegram' && name !== undefined ? `https://t.me/${name}` : null;
@@ -274,7 +273,6 @@ function Manage({ idea }: { idea: OwnIdeaDto }) {
   );
 }
 
-/** Екран 16 «Моя ініціатива»: пропозиції допомоги й перетворення на подію. */
 export function MyIdeaPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();

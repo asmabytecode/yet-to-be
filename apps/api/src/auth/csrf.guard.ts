@@ -12,10 +12,6 @@ export const CSRF_HEADER = 'x-csrf-token';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const TRUSTED_FETCH_SITES = new Set(['same-origin', 'same-site', 'none']);
 
-/**
- * Захист від CSRF для методів, що змінюють стан: double-submit (cookie === заголовок),
- * плюс перевірка Origin і Sec-Fetch-Site, коли браузер їх надсилає.
- */
 @Injectable()
 export class CsrfGuard implements CanActivate {
   private readonly allowedOrigin: string;

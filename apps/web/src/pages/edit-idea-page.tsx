@@ -17,9 +17,7 @@ function Editor({ idea }: { idea: OwnIdeaDto }) {
   const navigate = useNavigate();
   const refresh = useRefreshCommunity();
   const current = idea.cover?.md ?? idea.cover?.thumb ?? null;
-  // undefined — фото не чіпали; null — прибрали (вибрано фон); рядок — прев'ю нового.
   const [photo, setPhoto] = useState<string | null | undefined>(undefined);
-  // Ідентифікатор фото в DTO немає, тож поле порожнє: надсилаємо його, лише якщо вибрано нове.
   const [draft, setDraft] = useState<Draft>({
     coverPalette: idea.coverPalette,
     coverAssetId: null,

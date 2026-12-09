@@ -14,7 +14,6 @@ export interface S3Settings {
   forcePathStyle: boolean;
 }
 
-/** S3-сумісне сховище (MinIO локально, будь-який S3 у production). */
 export class S3ObjectStorage implements ObjectStorage {
   private readonly client: S3Client;
 
@@ -25,7 +24,6 @@ export class S3ObjectStorage implements ObjectStorage {
     this.client = new S3Client({
       region: settings.region,
       forcePathStyle: settings.forcePathStyle,
-      // Cloudflare R2 та інші S3-сумісні сховища не приймають нові контрольні суми SDK без потреби.
       requestChecksumCalculation: 'WHEN_REQUIRED',
       responseChecksumValidation: 'WHEN_REQUIRED',
       credentials: {

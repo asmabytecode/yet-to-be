@@ -19,7 +19,6 @@ const COLORS = [
 ] as const;
 const TILT = ['-rotate-[1.2deg]', 'rotate-[0.9deg]', '-rotate-[0.6deg]', 'rotate-[1.1deg]'];
 
-/** Браслети: мої записи плюс події з ідей, які цікавили (ще без «Я піду»). */
 export function useBands(enabled = true) {
   const mine = useQuery({ queryKey: MY_REGISTRATIONS_KEY, queryFn: eventsApi.mine, enabled });
   const wanted = useQuery({
@@ -45,7 +44,7 @@ export function useBands(enabled = true) {
 export function NoBands() {
   const { t } = useTranslation();
   return (
-    <Empty title={t('my.noBands')} text={t('my.noBandsText')}>
+    <Empty mood="riot" title={t('my.noBands')} text={t('my.noBandsText')}>
       <Link to="/events" className={btnLime}>
         {t('my.toAfisha')}
       </Link>
@@ -53,7 +52,6 @@ export function NoBands() {
   );
 }
 
-/** Екран 13 «Моє — Браслети». */
 export function Wristbands() {
   const { t } = useTranslation();
   const { items, pending, error } = useBands();

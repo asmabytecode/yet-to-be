@@ -10,7 +10,6 @@ import { communityApi } from '../community/api';
 import { COMMUNITY_KEY, useCommunityState, useLviv } from '../community/hooks';
 import { IdeaRow } from '../ideas/idea-row';
 
-/** «29 лист., 19:00» за київським часом. */
 const shortDate = (iso: string) =>
   new Intl.DateTimeFormat('uk-UA', {
     timeZone: KYIV,
@@ -20,7 +19,6 @@ const shortDate = (iso: string) =>
     minute: '2-digit',
   }).format(new Date(iso));
 
-/** Екран 15 «Профіль»: бейдж на шнурку, ініціативи, пропозиції допомоги, налаштування. */
 export function ZineBadge({ user, children }: { user: UserDto; children?: React.ReactNode }) {
   const { t } = useTranslation();
   const city = useLviv();

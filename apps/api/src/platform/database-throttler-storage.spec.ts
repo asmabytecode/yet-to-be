@@ -17,7 +17,6 @@ describe('DatabaseThrottlerStorage', () => {
     const hit = () => storage.increment('ip', 60_000, 2, 60_000, 'default');
 
     expect(await hit()).toMatchObject({ totalHits: 1, isBlocked: false, timeToExpire: 60 });
-    // Друга копія функції бачить той самий лічильник.
     const other = new DatabaseThrottlerStorage(db.prisma, () => now);
     expect(await other.increment('ip', 60_000, 2, 60_000, 'default')).toMatchObject({
       totalHits: 2,

@@ -3,16 +3,11 @@ import { z } from 'zod';
 const PLACEHOLDER = 'change-me';
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-/**
- * Браузери вважають loopback-адреси безпечним контекстом, тому локальний production-стек
- * (`docker compose` на http://localhost:8080) дозволений і без TLS. Будь-який інший хост — лише https.
- */
 export function isSecureOrigin(url: string): boolean {
   const parsed = new URL(url);
   return parsed.protocol === 'https:' || LOOPBACK_HOSTS.has(parsed.hostname);
 }
 
-/** Рівно 32 байти у base64: 43 символи + один '='. */
 const base64Key32 = z
   .string()
   .regex(/^[A-Za-z0-9+/]{43}=$/, 'must be base64 that decodes to exactly 32 bytes');
@@ -39,27 +34,19 @@ export const envSchema = z
       .default('false')
       .transform((value) => value === 'true'),
 
-    /** Лише для тестів: вимикає rate limiting. У production заборонено. */
     THROTTLE_DISABLED: z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
 
-    /**
-     * Лише для E2E: замість Google використовується локальний mock-провайдер
-     * (сторінка згоди на самому API). У production заборонено.
-     */
     OAUTH_MOCK: z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
 
-    /** file: — SQLite поруч із застосунком; libsql:// — Turso (Vercel). */
     DATABASE_URL: z.string().regex(/^(file:|libsql:\/\/)/, 'must start with file: or libsql://'),
     TURSO_AUTH_TOKEN: z.string().min(1).optional(),
-    /** Vercel виставляє сам: функції без постійного процесу й спільної пам'яті. */
     VERCEL: z.string().optional(),
-    /** Ним Vercel Cron підписує щоденний запуск. */
     CRON_SECRET: z.string().min(16, 'must be at least 16 characters').optional(),
 
     JWT_ACCESS_SECRET: z.string().min(64, 'must be at least 64 characters'),
@@ -85,7 +72,6 @@ export const envSchema = z
     GOOGLE_CLIENT_SECRET: z.string().min(1),
     GOOGLE_CALLBACK_URL: z.url(),
 
-    // ---- Push-сповіщення: без обох ключів вимкнені ----
     VAPID_PUBLIC_KEY: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z
@@ -101,8 +87,6 @@ export const envSchema = z
         .optional(),
     ),
 
-    // ---- Медіа (Етап 14.6) ----
-    /** memory — лише для тестів і розробки без MinIO; у production — тільки s3. */
     STORAGE_DRIVER: z.enum(['s3', 'memory']).default('memory'),
     S3_ENDPOINT: z.url().optional(),
     S3_REGION: z.string().min(1).default('us-east-1'),
@@ -120,15 +104,10 @@ export const envSchema = z
       .string()
       .regex(/^[a-z0-9][a-z0-9.-]{2,62}$/)
       .default('ytb-media'),
-    /** Звідки браузер завантажує готові варіанти (Nginx проксує на bucket media). */
     MEDIA_PUBLIC_BASE_URL: z
       .string()
       .regex(/^(\/[a-z0-9/_-]*|https:\/\/\S+)$/)
       .default('/media'),
-    /**
-     * fake — лише для тестів: «знаходить» тільки тестовий рядок EICAR.
-     * none — без антивіруса; у production дозволено лише на Vercel.
-     */
     MALWARE_SCANNER: z.enum(['clamav', 'fake', 'none']).default('fake'),
     CLAMAV_HOST: z.string().min(1).default('clamav'),
     CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
@@ -138,7 +117,6 @@ export const envSchema = z
       .min(1024)
       .max(50 * 1024 * 1024)
       .default(10 * 1024 * 1024),
-    /** Захист від «піксельних бомб»: максимальна кількість пікселів оригіналу. */
     MEDIA_MAX_PIXELS: z.coerce.number().int().min(10_000).max(100_000_000).default(40_000_000),
   })
   .superRefine((env, ctx) => {
@@ -262,10 +240,6 @@ export const envSchema = z
 
 export type Env = z.output<typeof envSchema>;
 
-/**
- * Валідує змінні оточення. Повідомлення про помилку містить лише назви змінних
- * і причину — ніколи самі значення (щоб секрети не потрапили в логи).
- */
 export function validateEnv(raw: Record<string, unknown>): Env {
   const result = envSchema.safeParse(raw);
   if (result.success) return result.data;

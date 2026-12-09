@@ -3,7 +3,6 @@ import type { Permission } from '@yet-to-be/shared';
 import type { ReactNode } from 'react';
 import { adminApi, keys } from '../api/admin-api';
 
-/** Сесія й права. Права в UI лише ховають недоступне — сервер перевіряє кожен запит сам. */
 export function useAdminSession() {
   return useQuery({
     queryKey: keys.session,
@@ -26,7 +25,6 @@ export function useCan(): (...permissions: Permission[]) => boolean {
     (access.isOwner || permissions.every((permission) => access.permissions.includes(permission)));
 }
 
-/** Показує вміст лише за наявності прав (зручність UI, не безпека). */
 export function Can({ permissions, children }: { permissions: Permission[]; children: ReactNode }) {
   const can = useCan();
   return can(...permissions) ? children : null;

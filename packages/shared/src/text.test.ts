@@ -5,7 +5,6 @@ describe('safeText', () => {
   const title = safeText({ min: 2, max: 10 });
 
   it('trims and normalizes to NFC before checking the length', () => {
-    // "e" + комбінований акут (2 code units) → "é" (1 code unit) після NFC.
     expect(title.parse('  Cafe\u0301  ')).toBe('Café');
   });
 

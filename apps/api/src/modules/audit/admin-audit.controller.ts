@@ -10,7 +10,6 @@ import { AdminController } from '../../platform/admin-controller';
 import { RequirePermission } from '../../platform/require-permission';
 import { AuditService } from './audit.service';
 
-/** Журнал лише для читання: змінити чи видалити запис через API неможливо. */
 @AdminController('audit')
 export class AdminAuditController {
   constructor(@Inject(AuditService) private readonly audit: AuditService) {}

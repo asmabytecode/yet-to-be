@@ -15,7 +15,6 @@ const query = (params: Record<string, string | undefined>): string => {
 };
 
 export const eventsApi = {
-  // Публічні запити не вимагають сесії: гість не переадресовується на вхід.
   list: (cursor?: string, filter: { city?: string; category?: string } = {}) =>
     request<ListResponse<PublicEventSummary>>(
       `/events${query({ cursor, limit: '12', ...filter })}`,
@@ -42,7 +41,6 @@ export const MY_REGISTRATIONS_KEY = ['my-registrations'] as const;
 
 const DATE = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'long', timeStyle: 'short' });
 
-/** Дата в часовому поясі події (а не браузера): так її бачить організатор. */
 export function formatEventDate(iso: string, timeZone: string): string {
   try {
     return new Intl.DateTimeFormat('uk-UA', {

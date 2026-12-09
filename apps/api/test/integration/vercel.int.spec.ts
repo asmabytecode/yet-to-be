@@ -6,7 +6,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { API, createTestApp, type TestApp } from '../test-app';
 
 const SECRET = 'cron-secret-for-tests';
-// Конфіг зчитується під час імпорту AppModule, тож оточення задаємо раніше за імпорти.
 vi.hoisted(() => {
   vi.stubEnv('VERCEL', '1');
   vi.stubEnv('THROTTLE_DISABLED', 'false');

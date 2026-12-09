@@ -12,7 +12,6 @@ test.describe('сесія і cookies', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Огляд' })).toBeVisible();
 
-    // Імітуємо закінчення TTL: браузер більше не має access-cookie, refresh лишається.
     await context.clearCookies({ name: names.access });
 
     const refreshed = page.waitForResponse(
@@ -35,8 +34,6 @@ test.describe('сесія і cookies', () => {
   }) => {
     const names = cookieNames(baseURL);
 
-    // SameSite перевіряємо за сирими Set-Cookie: WebKit поза macOS у context.cookies()
-    // завжди повертає sameSite "None", тож API браузера для цього атрибута ненадійне.
     const csrfRes = await page.request.get(`${API}/auth/csrf`);
     const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
     const user = buildUser();

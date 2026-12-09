@@ -11,7 +11,6 @@ import {
   useUrlFilters,
 } from '../shared/lists';
 
-/** Метадані показуємо стисло й лише як текст (React екранує; сирого HTML немає). */
 function details(metadata: AuditEntryDto['metadata']): string {
   if (metadata === null) return '—';
   const text = JSON.stringify(metadata);

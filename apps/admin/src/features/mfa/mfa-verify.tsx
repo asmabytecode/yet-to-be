@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { adminApi } from '../../api/admin-api';
 import { errorMessage } from '../../shared-errors';
 
-/** Підтвердження MFA для нової сесії: код із застосунку або один резервний код. */
 export function MfaVerify() {
   const { t } = useTranslation();
   const client = useQueryClient();

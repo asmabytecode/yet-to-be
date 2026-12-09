@@ -5,7 +5,7 @@ import { RegisterForm } from '../features/auth/register-form';
 export function RegisterPage() {
   const { t } = useTranslation();
   return (
-    <AuthShell title={t('auth.registerHeading')} tag={t('auth.registerTag')}>
+    <AuthShell mascot="cheeky" title={t('auth.registerHeading')} tag={t('auth.registerTag')}>
       <RegisterForm />
     </AuthShell>
   );

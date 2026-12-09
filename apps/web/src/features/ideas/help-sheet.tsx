@@ -24,7 +24,6 @@ const CONTACT_NAMES: Record<ContactType, string> = {
   instagram: 'Instagram',
   email: 'Email',
 };
-/** Екран 09 «Шторка — Хочу допомогти». */
 export function HelpSheet({ idea, onClose }: { idea: IdeaDto; onClose: () => void }) {
   const { t } = useTranslation();
   const toast = useToast();

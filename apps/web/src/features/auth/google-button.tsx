@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { GoogleLogo } from '../../shared/ui/icons';
 import { btnOutline } from '../../shared/ui/zine';
 
-/** Повна навігація (не fetch): OAuth-редірект іде через браузер, cookies виставляє сервер. */
 export function GoogleButton({ returnTo = '/', label }: { returnTo?: string; label?: string }) {
   const { t } = useTranslation();
   return (

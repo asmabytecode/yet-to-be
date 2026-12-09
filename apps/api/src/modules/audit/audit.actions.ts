@@ -1,4 +1,3 @@
-/** Дії адміністраторів і IAM для журналу. Безпекові події входу — у auth/audit-actions.ts. */
 export const ADMIN_AUDIT = {
   ACCESS_DENIED: 'admin.access_denied',
   OWNER_GRANT: 'iam.owner.grant',

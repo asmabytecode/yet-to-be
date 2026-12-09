@@ -12,7 +12,6 @@ import { COMMUNITY_KEY, useCommunityState } from '../community/hooks';
 import { LoginSheet } from '../ideas/login-sheet';
 import { EVENTS_KEY, eventsApi, MY_REGISTRATIONS_KEY } from './api';
 
-/** «Я піду» прямо на квитку: другий тап знімає браслет. */
 export function GoButton({ event }: { event: Pick<PublicEventSummary, 'id'> }) {
   const { t } = useTranslation();
   const toast = useToast();

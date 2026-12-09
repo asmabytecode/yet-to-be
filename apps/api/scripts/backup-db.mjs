@@ -1,9 +1,4 @@
-/* eslint-disable n/no-process-env, no-console -- CLI-скрипт: читає DATABASE_URL і звітує в консоль */
-// Онлайн-бекап SQLite через better-sqlite3 `.backup()`: консистентна копія навіть під час
-// роботи API (WAL), на відміну від простого копіювання файлу.
-//
-//   pnpm db:backup [outDir]          локально (outDir за замовчуванням — data/backups поруч із БД)
-//   docker compose run --rm --no-deps api node scripts/backup-db.mjs   у контейнері
+/* eslint-disable n/no-process-env, no-console */
 import { mkdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import Database from 'better-sqlite3';

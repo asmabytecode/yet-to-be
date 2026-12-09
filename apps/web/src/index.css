@@ -1,15 +1,14 @@
 @import 'tailwindcss';
-/* Класи спільних компонентів (packages/ui) теж мають потрапити в CSS. */
+
 @source '../../../packages/ui/src';
-/* Шрифти лежать локально: CSP дозволяє лише font-src 'self'. */
+
 @import '@fontsource-variable/montserrat';
 @import '@fontsource-variable/onest';
 @import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource-variable/caveat';
-/* Спільна з адмінкою тема. */
+
 @import '../../../packages/ui/src/theme.css';
 
-/* ---------- Декор із прототипу ---------- */
 .barcode {
   background: repeating-linear-gradient(
     90deg,
@@ -21,13 +20,13 @@
     transparent 10px 12px
   );
 }
-/* Півкруглі вирізи квитка на лінії корінця (84px). */
+
 .ticket-cut {
   mask:
     radial-gradient(circle 11px at 84px 0, transparent 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 11px at 84px 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
 }
-/* Рваний край: знизу — флаєр, зверху — шторка. */
+
 .torn-bottom {
   clip-path: polygon(
     0 0,
@@ -86,7 +85,7 @@
     0 100%
   );
 }
-/* Діагональні смужки браслета. */
+
 .stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -94,12 +93,11 @@
     transparent 6px 12px
   );
 }
-/* Тонка прокрутка рядів пігулок без смуги. */
+
 .no-scrollbar {
   scrollbar-width: none;
 }
 
-/* Форми «зін»: перекривають класи спільних полів із @yet-to-be/ui. */
 .zine-form label {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -134,7 +132,7 @@
   border: 0;
   padding: 0;
 }
-/* Та сама форма на паперовій шторці. */
+
 .zine-paper label {
   color: rgb(14 13 16 / 0.7);
 }
@@ -145,7 +143,7 @@
 .zine-paper :is(input, select, textarea):focus {
   border-color: var(--color-ink);
 }
-/* Анімації з дизайн-системи. «left», а не «transform»: інакше закріплені панелі стрибають. */
+
 @keyframes screen-in {
   from {
     opacity: 0;

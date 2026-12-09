@@ -48,7 +48,6 @@ export const unauthorized = () =>
 export const apiError = (status: number, code: string) =>
   HttpResponse.json({ code, message: code, issues: [] }, { status });
 
-/** Сесія адмінки: null — гість; інакше користувач із заданими правами й станом MFA. */
 export function mockAdmin(accessDto: AccessDto | null, mfa: Partial<MfaStatus> = {}): void {
   server.use(
     http.get(`*${API}/auth/session`, () =>

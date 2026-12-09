@@ -17,7 +17,6 @@ import { ideaNumber } from './number';
 
 const CELLS = Array.from({ length: 20 }, (_, index) => index);
 
-/** Смужка з 20 клітинок: поступ до цілі. */
 export function Cells({ percent, label }: { percent: number; label: string }) {
   return (
     <div
@@ -41,7 +40,6 @@ export function Cells({ percent, label }: { percent: number; label: string }) {
   );
 }
 
-/** Вміст сторінки ідеї; той самий у попередньому перегляді перед публікацією. */
 export function IdeaView({
   idea,
   mine = false,
@@ -50,11 +48,9 @@ export function IdeaView({
   shareUrl,
 }: {
   idea: IdeaDto;
-  /** Що копіює «Поділитися», якщо адреса сторінки для цього не годиться (перегляд). */
   shareUrl?: string;
   mine?: boolean;
   wanted?: boolean;
-  /** Кнопка «Назад» поверх обкладинки. */
   back?: React.ReactNode;
 }) {
   const { t } = useTranslation();

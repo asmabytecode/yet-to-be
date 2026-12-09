@@ -3,8 +3,6 @@ import { categorySchema, entryTypeSchema } from './catalog';
 import { paginationQuerySchema } from './pagination';
 import { keySchema, safeText } from './text';
 
-// ---------- Стани й переходи ----------
-
 export const EVENT_STATUSES = ['draft', 'published', 'cancelled', 'archived'] as const;
 export const eventStatusSchema = z.enum(EVENT_STATUSES);
 export type EventStatus = z.infer<typeof eventStatusSchema>;
@@ -13,10 +11,6 @@ export const EVENT_ACTIONS = ['publish', 'unpublish', 'cancel', 'archive'] as co
 export const eventActionSchema = z.enum(EVENT_ACTIONS);
 export type EventAction = z.infer<typeof eventActionSchema>;
 
-/**
- * Єдина таблиця дозволених переходів. Модерацію (draft → in_review → published) можна буде
- * додати тут, не чіпаючи решту коду.
- */
 export const EVENT_TRANSITIONS: Record<
   EventAction,
   { from: readonly EventStatus[]; to: EventStatus }
@@ -32,16 +26,11 @@ export function nextStatus(current: EventStatus, action: EventAction): EventStat
   return rule.from.includes(current) ? rule.to : null;
 }
 
-// ---------- Поля ----------
-
-/** Лише https, без облікових даних у URL (user:pass@host) і довжиною ≤ 2048. */
 export const httpsUrlSchema = z
   .string()
   .trim()
   .max(2048)
   .pipe(z.url({ protocol: /^https$/ }))
-  // Частина до першого «/», «?» чи «#» — це хост; «@» у ній означає облікові дані (user:pass@host).
-  // Пакет shared не залежить від DOM/Node, тому без глобального URL.
   .refine(
     (value) => /^https:\/\/[^\s/?#@]+(?:[/?#]|$)/i.test(value),
     'Only https URLs without credentials are allowed',
@@ -69,7 +58,6 @@ const tagsSchema = z
 const eventFields = {
   title: safeText({ min: 3, max: 140 }),
   summary: safeText({ max: 300 }).nullable(),
-  /** Markdown без сирого HTML (рендер на клієнті). */
   description: safeText({ max: 20_000, multiline: true }).nullable(),
   startsAt: isoDateTime,
   endsAt: isoDateTime,
@@ -110,7 +98,6 @@ export const createEventSchema = z
   .refine(endsAfterStart, { path: ['endsAt'], error: 'endsAt must be after startsAt' });
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
-/** Оновлення: будь-яка підмножина полів + версія, яку бачив редактор (оптимістичне блокування). */
 export const updateEventSchema = z
   .strictObject({ ...eventFields, version: z.number().int().min(1) })
   .partial()
@@ -125,12 +112,9 @@ export const eventTransitionSchema = z.strictObject({
 });
 export type EventTransitionInput = z.infer<typeof eventTransitionSchema>;
 
-// ---------- Блоки наповнення ----------
-
 export const EVENT_BLOCK_TYPES = ['text', 'agenda_item', 'speaker', 'link'] as const;
 export type EventBlockType = (typeof EVENT_BLOCK_TYPES)[number];
 
-/** Кожен тип блоку — своя сувора схема (discriminated union): зайві поля → 400. */
 export const eventBlockSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('text'),
@@ -160,14 +144,11 @@ export const eventBlockSchema = z.discriminatedUnion('type', [
 ]);
 export type EventBlock = z.infer<typeof eventBlockSchema>;
 
-/** Блоки замінюються списком цілком: так одним запитом і додають, і видаляють, і переставляють. */
 export const replaceBlocksSchema = z.strictObject({
   version: z.number().int().min(1),
   blocks: z.array(eventBlockSchema).max(50),
 });
 export type ReplaceBlocksInput = z.infer<typeof replaceBlocksSchema>;
-
-// ---------- Списки й DTO ----------
 
 export const EVENT_SORTS = ['startsAt', '-startsAt', 'createdAt', '-createdAt'] as const;
 

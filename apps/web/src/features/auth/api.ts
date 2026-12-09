@@ -2,7 +2,6 @@ import type { AccessDto, LoginInput, RegisterInput, UserDto } from '@yet-to-be/s
 import { ApiError, request } from '../../shared/api/http';
 
 export const authApi = {
-  /** Поточний користувач або null (гість). Невдалий refresh тут не веде на /login. */
   async session(): Promise<UserDto | null> {
     try {
       const { user } = await request<{ user: UserDto }>('/auth/session', {
@@ -14,10 +13,6 @@ export const authApi = {
       throw error;
     }
   },
-  /**
-   * Чи є в користувача хоч одна роль адмінки — лише щоб показати посилання «Адмінка».
-   * Доступ однаково перевіряє сервер на кожному запиті.
-   */
   async isTeamMember(): Promise<boolean> {
     try {
       const { access } = await request<{ access?: AccessDto }>('/auth/session', {

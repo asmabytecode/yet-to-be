@@ -18,7 +18,7 @@ const useInterests = (enabled = true) =>
 function NoInterests() {
   const { t } = useTranslation();
   return (
-    <Empty title={t('my.noIdeas')} text={t('my.noIdeasText')}>
+    <Empty mood="cheeky" title={t('my.noIdeas')} text={t('my.noIdeasText')}>
       <Link to="/ideas" className={btnLime}>
         {t('my.toExplore')}
       </Link>
@@ -51,7 +51,6 @@ function Interests() {
   );
 }
 
-/** Екрани 12 «Моє — Цікавить» і 13 «Моє — Браслети». */
 export function MyPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();

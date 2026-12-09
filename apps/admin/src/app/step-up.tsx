@@ -9,11 +9,6 @@ type Runner = <T>(action: () => Promise<T>) => Promise<T>;
 
 const StepUpContext = createContext<Runner | null>(null);
 
-/**
- * Критичні дії (ролі, блокування адміна, видалення подій) сервер пропускає лише після свіжого
- * підтвердження. `run(action)`: якщо сервер відповів REAUTH_REQUIRED — показуємо вікно
- * (пароль або TOTP), підтверджуємо й повторюємо ту саму дію один раз.
- */
 export function StepUpProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);

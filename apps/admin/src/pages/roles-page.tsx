@@ -43,10 +43,8 @@ function RoleDialog({
   available,
   onClose,
 }: {
-  /** null — нова роль. */
   role: RoleDto | null;
   catalog: readonly Permission[];
-  /** Права, які поточний користувач може видати (антиескалація: лише свої). */
   available: (permission: Permission) => boolean;
   onClose: () => void;
 }) {

@@ -20,7 +20,6 @@ jobs:
       fail-fast: true
       matrix:
         app: [api, web]
-    # Лише тут потрібні права на запис: GHCR, OIDC-токен для cosign і атестації.
     permissions:
       contents: read
       packages: write
@@ -86,7 +85,6 @@ jobs:
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      # Keyless-підпис через OIDC GitHub: жодних ключів у секретах. Підписується digest, не тег.
       - name: Sign image (cosign)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}

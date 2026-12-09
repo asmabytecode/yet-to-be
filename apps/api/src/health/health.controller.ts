@@ -4,7 +4,6 @@ import { AppException } from '../common/app-exception';
 import { Public } from '../common/decorators';
 import { PrismaService } from '../database/prisma.service';
 
-/** Liveness (процес живий) і readiness (залежності доступні). Без деталей — публічні. */
 @Controller('health')
 export class HealthController {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -15,7 +14,6 @@ export class HealthController {
     return { status: 'ok' };
   }
 
-  /** Короткий псевдонім readiness для балансувальників і `curl -I /api/v1/health`. */
   @Public()
   @Get()
   health(): Promise<{ status: 'ok' }> {

@@ -10,7 +10,6 @@ import { useRefreshCommunity } from '../community/hooks';
 import { EVENTS_KEY, eventKey, eventsApi } from '../events/api';
 import { ScheduleSheet } from './schedule-sheet';
 
-/** Автор переносить або скасовує подію, що виросла з його ідеї. */
 export function EventControls({
   ideaId,
   slug,
@@ -22,10 +21,8 @@ export function EventControls({
   ideaId: string;
   slug: string;
   interest: number;
-  /** Приховану модератором ідею автор не переносить і не скасовує. */
   editable: boolean;
   canReschedule: boolean;
-  /** Блок «Подію призначено»: після скасування його замінює повідомлення. */
   children: ReactNode;
 }) {
   const { t } = useTranslation();

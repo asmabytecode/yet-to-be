@@ -67,7 +67,6 @@ function toMemberDto(member: MemberRecord): MemberDto {
   };
 }
 
-/** Ролі, права й призначення. Усі зміни проходять політики антиескалації й пишуться в журнал. */
 @Injectable()
 export class IamService {
   constructor(
@@ -177,7 +176,6 @@ export class IamService {
     return toPage(rows, query.limit, toMemberDto);
   }
 
-  /** Видає роль існуючому користувачу за email. Повторна видача — без помилки. */
   async grantRole(actor: Access, input: GrantRoleInput, ip: string | null): Promise<void> {
     const user = await this.users.findByEmailBlindIndex(this.hashing.blindIndex(input.email));
     if (user === null) throw notFound('User');

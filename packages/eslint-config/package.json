@@ -1,6 +1,8 @@
 {
   "name": "@yet-to-be/eslint-config",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Shared ESLint rules",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "main": "index.js",

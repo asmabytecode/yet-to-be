@@ -1,8 +1,3 @@
-/**
- * Остання лінія захисту журналу від PII і секретів: навіть якщо модуль помилково передасть
- * email чи токен у metadata, у БД потрапить «[redacted]». Основне правило лишається —
- * передавати лише allowlist-поля.
- */
 const SENSITIVE_KEY =
   /pass(word)?|secret|token|cookie|authorization|email|first_?name|last_?name|phone|address|recovery/i;
 const EMAIL_LIKE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
@@ -24,12 +19,11 @@ function clean(value: unknown, depth: number): unknown {
     const result: Record<string, unknown> = {};
     for (const [key, inner] of Object.entries(value)) {
       if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
-      // eslint-disable-next-line security/detect-object-injection -- ключ із Object.entries, прототипні ключі відкинуто
+      // eslint-disable-next-line security/detect-object-injection
       result[key] = SENSITIVE_KEY.test(key) ? '[redacted]' : clean(inner, depth + 1);
     }
     return result;
   }
-  // undefined, функції, bigint, символи — у журнал не потрапляють.
   return null;
 }
 

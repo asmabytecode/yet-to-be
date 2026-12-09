@@ -59,7 +59,6 @@ test.describe('адмінка й публічні події', () => {
     await loginViaApi(page, adminAccount(1));
     const event = await publishEvent(page, uniqueTitle('E2E запис'), 3);
 
-    // Учасник: обліковий запис створюємо окремо, а входить він уже через форму.
     const participant = buildUser();
     const signup = await browser.newContext();
     await registerViaApi(await signup.newPage(), participant);
@@ -74,7 +73,6 @@ test.describe('адмінка й публічні події', () => {
     expect(await submitLogin(tab, participant.email, participant.password)).toBe(200);
     await expect(tab).toHaveURL(new RegExp(`/events/${event.slug}$`));
 
-    // Дія, яку гість натиснув до входу, виконується сама.
     await expect(tab.getByText('Ти йдеш · браслет у «Моє»')).toBeVisible();
     await expect(tab.getByText('Вільних місць: 2')).toBeVisible();
 

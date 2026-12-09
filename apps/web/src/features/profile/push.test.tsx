@@ -10,7 +10,6 @@ const SUBSCRIPTION = {
   keys: { p256dh: 'p', auth: 'a' },
 };
 
-/** Браузер із push: підписка з'являється після subscribe і зникає після unsubscribe. */
 function fakeBrowser(permission: NotificationPermission) {
   let current: object | null = null;
   const subscription = {
@@ -46,7 +45,6 @@ describe('push-сповіщення', () => {
 
   beforeEach(() => {
     sent = [];
-    // Node має власний недороблений localStorage, що перекриває jsdom.
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => store.get(key) ?? null,
@@ -82,7 +80,6 @@ describe('push-сповіщення', () => {
     });
     expect(sent).toEqual([{ method: 'PUT', body: SUBSCRIPTION }]);
 
-    // Інший акаунт у тому ж браузері підписку не перебирає.
     await syncPush('someone-else');
     expect(sent).toHaveLength(1);
     await syncPush(USER.id);

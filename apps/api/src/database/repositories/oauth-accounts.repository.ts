@@ -9,7 +9,6 @@ export interface LinkOAuthAccountInput {
   providerAccountId: string;
 }
 
-/** Зв'язки користувача із зовнішніми провайдерами входу (Google). */
 @Injectable()
 export class OAuthAccountsRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -41,7 +40,6 @@ export class OAuthAccountsRepository {
     return this.prisma.oAuthAccount.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } });
   }
 
-  /** Повертає true, якщо зв'язок існував і був видалений. */
   async unlink(userId: string, provider: string): Promise<boolean> {
     const { count } = await this.prisma.oAuthAccount.deleteMany({ where: { userId, provider } });
     return count > 0;

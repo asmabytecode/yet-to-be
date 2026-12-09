@@ -1,13 +1,3 @@
-// Схема БД YET TO BE (SQLite, локальний файл у apps/api/data).
-//
-// Принципи:
-// - PII (email, ім'я) зберігається ЛИШЕ зашифрованим (AES-256-GCM, Етап 4).
-//   Для пошуку за email — детермінований HMAC "blind index", а не відкритий текст.
-// - Пароль — лише argon2id-хеш (Етап 4); для Google-акаунтів passwordHash = NULL.
-// - Refresh-токени зберігаються лише як SHA-256 хеш (відкритий токен ніколи не потрапляє в БД).
-// - IP-адреси зберігаються лише як хеш (ipHash), не як відкритий текст.
-// - Enum-и замінено на String, щоб схема лишалась переносимою; допустимі значення
-//   перевіряються Zod/TypeScript-константами у коді.
 
 generator client {
   provider     = "prisma-client"
@@ -21,30 +11,30 @@ datasource db {
 
 model User {
   id                   String    @id @default(uuid())
-  /// AES-256-GCM шифротекст email (формат: keyId.iv.tag.ciphertext)
+
   emailEncrypted       String
-  /// HMAC-SHA256(BLIND_INDEX_KEY, normalizedEmail) — для пошуку й унікальності
+
   emailBlindIndex      String    @unique
-  /// argon2id-хеш; NULL для акаунтів, створених лише через Google
+
   passwordHash         String?
-  /// Відображуване ім'я — публічні дані профілю, зберігаються відкрито
+
   displayName          String
-  /// Нікнейм (без «@») — публічний, унікальний
+
   handle               String?   @unique
-  /// Ім'я та прізвище — PII, лише зашифровані (AES-256-GCM)
+
   firstNameEncrypted   String?
   lastNameEncrypted    String?
-  /// Публічні дані профілю
+
   bio                  String?
   avatarUrl            String?
-  /// Місто користувача (для стрічки й адресних сповіщень)
+
   cityId               String?
-  /// DEPRECATED (Етап 14): ролі тепер у user_roles. Колонка лишається для сумісності.
+
   role                 String    @default("user")
-  /// Лічильник підряд невдалих входів і тимчасове блокування (брутфорс-захист)
+
   failedLogins         Int       @default(0)
   lockedUntil          DateTime?
-  /// "active" | "blocked" — блокування адміністратором (не плутати з lockedUntil)
+
   status               String    @default("active")
   blockedAt            DateTime?
   blockedById          String?
@@ -68,9 +58,9 @@ model User {
 model OAuthAccount {
   id                String   @id @default(uuid())
   userId            String
-  /// Наприклад "google"
+
   provider          String
-  /// Стабільний ідентифікатор користувача у провайдера (claim "sub")
+
   providerAccountId String
   createdAt         DateTime @default(now())
 
@@ -84,20 +74,19 @@ model OAuthAccount {
 model Session {
   id               String    @id @default(uuid())
   userId           String
-  /// Спільний для всього ланцюжка ротацій; дозволяє відкликати всю "родину" при повторному
-  /// використанні старого refresh-токена (reuse detection)
+
   familyId         String
-  /// SHA-256 від refresh-токена
+
   refreshTokenHash String    @unique
   userAgent        String?
   ipHash           String?
   expiresAt        DateTime
   revokedAt        DateTime?
-  /// id сесії, яка замінила цю під час ротації
+
   replacedById     String?
-  /// Коли в цій сесії підтверджено MFA (переноситься при ротації)
+
   mfaVerifiedAt    DateTime?
-  /// Останнє повторне підтвердження (step-up) для критичних дій
+
   stepUpAt         DateTime?
   createdAt        DateTime  @default(now())
 
@@ -111,22 +100,21 @@ model Session {
 
 model AuditLog {
   id         String   @id @default(uuid())
-  /// Порядковий номер у хеш-ланцюжку (NULL — записи до Етапу 14)
+
   seq        Int?     @unique
-  /// Користувач, якого стосується подія; NULL після видалення користувача.
-  /// Не входить у хеш: змінюється базою (ON DELETE SET NULL)
+
   userId     String?
-  /// Хто діяв (без FK, щоб видалення користувача не змінювало журнал)
+
   actorId    String?
-  /// Наприклад "auth.login.success", "admin.role.grant"
+
   action     String
   targetType String?
   targetId   String?
   ipHash     String?
-  /// JSON-рядок з додатковими даними (без секретів і PII)
+
   metadata   String?
   requestId  String?
-  /// SHA-256 попереднього запису і цього запису (виявлення підміни й видалення)
+
   prevHash   String?
   hash       String?
   createdAt  DateTime @default(now())
@@ -140,18 +128,15 @@ model AuditLog {
   @@map("audit_logs")
 }
 
-// ---- IAM (Етап 14): гнучкий RBAC ----
-// Каталог прав живе в коді (packages/shared/src/iam.ts); тут — лише ролі та їхні набори прав.
-
 model Role {
   id          String   @id @default(uuid())
-  /// Стабільний ключ (латиниця): "owner", "admin", "editor"…
+
   key         String   @unique
   name        String
   description String?
-  /// Системні ролі створює міграція; їх не можна видалити через API
+
   isSystem    Boolean  @default(false)
-  /// Власники ролі мусять мати MFA (Етап 14.4)
+
   requiresMfa Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -164,7 +149,7 @@ model Role {
 
 model RolePermission {
   roleId     String
-  /// Ключ із каталогу PERMISSIONS (перевіряється кодом)
+
   permission String
 
   role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
@@ -176,12 +161,12 @@ model RolePermission {
 model UserRole {
   userId      String
   roleId      String
-  /// Хто видав роль (NULL — міграція або bootstrap-команда)
+
   grantedById String?
   grantedAt   DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Роль із призначеннями видалити не можна (спершу зняти з користувачів)
+
   role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
 
   @@id([userId, roleId])
@@ -189,15 +174,13 @@ model UserRole {
   @@map("user_roles")
 }
 
-// ---- MFA (Етап 14.4) ----
-
 model UserMfa {
   userId          String    @id
-  /// AES-256-GCM шифротекст TOTP-секрету
+
   secretEncrypted String
-  /// NULL — налаштування розпочато, але ще не підтверджено кодом
+
   enabledAt       DateTime?
-  /// Останній використаний часовий крок TOTP (захист від повторного використання коду)
+
   lastUsedStep    Int?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -210,7 +193,7 @@ model UserMfa {
 model MfaRecoveryCode {
   id        String    @id @default(uuid())
   userId    String
-  /// argon2id-хеш одноразового коду
+
   codeHash  String
   usedAt    DateTime?
   createdAt DateTime  @default(now())
@@ -221,22 +204,20 @@ model MfaRecoveryCode {
   @@map("mfa_recovery_codes")
 }
 
-// ---- Медіа (Етап 14.6) ----
-
 model MediaAsset {
   id             String    @id @default(uuid())
-  /// Заготовка під мульти-організації: поки одна організація "default"
+
   organizationId String    @default("default")
   uploadedById   String
-  /// "processing" | "ready" | "rejected"
+
   status         String    @default("processing")
-  /// Код причини відхилення (без подробиць)
+
   rejectReason   String?
   originalSha256 String
   originalSize   Int
   width          Int?
   height         Int?
-  /// JSON: { thumb, md, lg } → ключі об'єктів у bucket media
+
   variants       String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
@@ -247,42 +228,40 @@ model MediaAsset {
   @@map("media_assets")
 }
 
-// ---- Події (Етап 14.7) ----
-
 model Event {
   id             String       @id @default(uuid())
   organizationId String       @default("default")
-  /// Генерується сервером з назви: [a-z0-9-]
+
   slug           String       @unique
-  /// "draft" | "published" | "cancelled" | "archived"
+
   status         String       @default("draft")
   title          String
   summary        String?
-  /// Markdown без сирого HTML
+
   description    String?
   startsAt       DateTime
   endsAt         DateTime
-  /// IANA, наприклад "Europe/Warsaw"
+
   timezone       String
   venueName      String?
   address        String?
   onlineUrl      String?
   capacity       Int?
   coverAssetId   String?
-  /// JSON-масив ключів тегів
+
   tags           String       @default("[]")
   category       String?
   cityId         String?
-  /// "free" | "donation" | "ticket" | "registration"
+
   entry          String?
   price          Int?
   createdById    String
   updatedById    String
   publishedAt    DateTime?
   deletedAt      DateTime?
-  /// Оптимістичне блокування: кожна зміна збільшує версію
+
   version        Int          @default(1)
-  /// Активні записи. Змінюється атомарно разом із записом (умова capacity у тому ж UPDATE)
+
   registeredCount Int         @default(0)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -297,7 +276,6 @@ model Event {
   @@map("events")
 }
 
-/// Коментар до події: публічний текст без розмітки
 model EventComment {
   id        String   @id @default(uuid())
   eventId   String
@@ -316,10 +294,10 @@ model EventComment {
 model EventBlock {
   id        String   @id @default(uuid())
   eventId   String
-  /// "text" | "agenda_item" | "speaker" | "link" — схема даних у packages/shared
+
   type      String
   position  Int
-  /// JSON, валідується Zod і при записі, і при читанні
+
   data      String
   createdAt DateTime @default(now())
 
@@ -329,12 +307,11 @@ model EventBlock {
   @@map("event_blocks")
 }
 
-/// Повтор POST з тим самим Idempotency-Key повертає перший результат (подвійний клік, ретраї).
 model IdempotencyKey {
   userId    String
   key       String
   scope     String
-  /// id створеного ресурсу
+
   resultId  String
   createdAt DateTime @default(now())
 
@@ -343,16 +320,14 @@ model IdempotencyKey {
   @@map("idempotency_keys")
 }
 
-/// Запис користувача на подію. Один рядок на пару (подія, користувач): повторний запис після
-/// скасування оновлює той самий рядок.
 model EventRegistration {
   id           String    @id @default(uuid())
   eventId      String
   userId       String
-  /// "registered" | "cancelled"
+
   status       String    @default("registered")
   cancelledAt  DateTime?
-  /// "self" | "admin" | "user_blocked"
+
   cancelReason String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
@@ -365,8 +340,6 @@ model EventRegistration {
   @@map("event_registrations")
 }
 
-// ---- Спільнота: міста, ідеї, інтерес, допомога, скарги, сповіщення ----
-
 model City {
   id        String   @id @default(uuid())
   name      String   @unique
@@ -377,16 +350,16 @@ model City {
 
 model Idea {
   id             String    @id @default(uuid())
-  /// Наскрізний номер «№0042»
+
   number         Int       @unique
-  /// Назва й опис у нижньому регістрі — для пошуку
+
   searchText     String    @default("")
   authorId       String
   title          String
   category       String
   cityId         String
   description    String
-  /// JSON-масиви ключів ресурсів
+
   resources      String    @default("[]")
   covered        String    @default("[]")
   needs          String?
@@ -395,12 +368,12 @@ model Idea {
   coverPalette   Int       @default(0)
   coverAssetId   String?
   interestCount  Int       @default(0)
-  /// Суми зовнішнього збору в гривнях; вводить автор
+
   fundGot        Int?
   fundNeed       Int?
-  /// Коли востаннє рахувався тижневий приріст зацікавлених
+
   digestAt       DateTime?
-  /// Подія, на яку перетворилась ідея
+
   eventId        String?
   hiddenAt       DateTime?
   hiddenReason   String?
@@ -431,14 +404,13 @@ model IdeaInterest {
   @@map("idea_interests")
 }
 
-/// Одна пропозиція від людини на ідею: повторна замінює попередню.
 model HelpOffer {
   id               String    @id @default(uuid())
   ideaId           String
   userId           String
-  /// JSON-масив ключів ресурсів
+
   types            String
-  /// AES-256-GCM: текст і контакт можуть містити персональні дані
+
   messageEncrypted String
   contactType      String
   contactEncrypted String
@@ -471,7 +443,7 @@ model IdeaReport {
 model Notification {
   id        String    @id @default(uuid())
   userId    String
-  /// "event" | "help" | "interest" | "system"
+
   kind      String
   text      String
   link      String?
@@ -482,14 +454,13 @@ model Notification {
   @@map("notifications")
 }
 
-/// Підписка браузера на push. Діє, доки жива сесія, з якої її увімкнули.
 model PushSubscription {
   id                    String   @id @default(uuid())
   userId                String
   sessionFamilyId       String
-  /// SHA-256 від адреси push-служби: пошук і унікальність
+
   endpointHash          String   @unique
-  /// AES-256-GCM: адреса й ключі пристрою
+
   subscriptionEncrypted String
   createdAt             DateTime @default(now())
 
@@ -497,11 +468,10 @@ model PushSubscription {
   @@map("push_subscriptions")
 }
 
-/// Спільний лічильник частоти запитів для Vercel (копії функції не мають спільної пам'яті)
 model RateLimit {
   key          String @id
   hits         Int
-  /// Мілісекунди від епохи
+
   resetAt      Float
   blockedUntil Float  @default(0)
 

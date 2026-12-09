@@ -86,7 +86,6 @@ describe('публічні події', () => {
       'href',
       'https://stream.example.com/live',
     );
-    // Markdown: форматування є, сирого HTML і javascript:-посилань немає.
     expect(screen.getByText('Важливо:').tagName).toBe('STRONG');
     expect(document.querySelector('article script')).toBeNull();
     expect(screen.queryByRole('link', { name: 'зло' })).not.toBeInTheDocument();

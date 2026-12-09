@@ -5,7 +5,6 @@ import { CITIES, makeOwnIdea, mockCommunity } from '../test/community';
 import { API, mockSession, renderApp, USER } from '../test/render-app';
 import { server } from '../test/server';
 
-/** Чекає, доки завантажиться сесія. */
 const signedIn = () => screen.findByRole('button', { name: 'Вийти' });
 
 function login() {
@@ -38,7 +37,6 @@ describe('створення ідеї', () => {
     );
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByTestId('cover-preview')).toBeNull();
-    // Фон замінює фото, а фото — фон.
     await user.click(screen.getByRole('button', { name: 'Обкладинка 3' }));
     expect(screen.queryByRole('img', { name: 'Прев’ю фото' })).toBeNull();
     expect(screen.getByTestId('cover-preview')).toBeInTheDocument();
@@ -126,7 +124,6 @@ describe('моя ініціатива', () => {
     await user.click(screen.getByRole('button', { name: 'Перетворити на подію' }));
     const sheet = within(screen.getByRole('dialog'));
     const submit = sheet.getByRole('button', { name: 'Видати квитки в Афішу' });
-    // Дата й час заповнені наперед, місце — ні.
     expect(sheet.getByLabelText('Час')).toHaveValue('19:00');
     await user.click(submit);
     expect(sheet.getByRole('alert')).toHaveTextContent('Вкажи дату');

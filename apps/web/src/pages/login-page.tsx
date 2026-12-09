@@ -5,7 +5,7 @@ import { LoginForm } from '../features/auth/login-form';
 export function LoginPage() {
   const { t } = useTranslation();
   return (
-    <AuthShell title={t('auth.loginHeading')} tag={t('auth.loginTag')}>
+    <AuthShell mascot="nonchalant" title={t('auth.loginHeading')} tag={t('auth.loginTag')}>
       <LoginForm />
     </AuthShell>
   );

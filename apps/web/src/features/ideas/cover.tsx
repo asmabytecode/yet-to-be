@@ -8,7 +8,6 @@ const LIME = '#d4ff3a';
 const PINK = '#ff3d8b';
 const RED = '#ff4a1c';
 
-/** [фон, слово й бризки, фігура] — 6 палітр із прототипу. */
 const PALETTES = [
   [PINK, INK, LIME],
   [INK, RED, PAPER],
@@ -52,14 +51,12 @@ function shape(kind: Shape, color: string): ReactNode {
   );
 }
 
-/** Стале число з рядка: та сама ідея щоразу малюється однаково. */
 export function hashSeed(text: string): number {
   let hash = 7;
   for (const char of text) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) | 0;
   return Math.abs(hash);
 }
 
-/** Бризки спрею (як у прототипі) в координатах 100×100. */
 export function splat(seed: number): ReactNode[] {
   let value = (seed + 11) % 2147483647 || 1;
   const random = () => (value = (value * 16807) % 2147483647) / 2147483647;
@@ -77,7 +74,6 @@ export function splat(seed: number): ReactNode[] {
   return dots;
 }
 
-/** Обкладинка-постер: чистий SVG без inline-стилів (строгий CSP). */
 export function Cover({
   palette,
   word,
@@ -91,7 +87,6 @@ export function Cover({
   word: string;
   seed?: string;
   height?: number;
-  /** Вужчий кадр і менше слово — для мініатюр. */
   width?: number;
   wordSize?: number;
   className?: string;
@@ -163,7 +158,6 @@ export function Cover({
   );
 }
 
-/** Фото автора, а якщо його немає (чи ще обробляється) — намальований постер. */
 export function IdeaCover({
   idea,
   height,

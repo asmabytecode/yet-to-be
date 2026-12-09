@@ -25,7 +25,6 @@ const TILT = [
 ];
 const TAPE = ['bg-lime', 'bg-pink', 'bg-paper', 'bg-lime', 'bg-flame', 'bg-pink'];
 
-/** Флаєр ідеї: паперова картка зі скотчем, постером, рваним краєм і нахилом. */
 export function Flyer({ idea, index }: { idea: IdeaDto; index: number }) {
   const { t } = useTranslation();
   const { data: state } = useCommunityState();

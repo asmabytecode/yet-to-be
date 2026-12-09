@@ -1,4 +1,3 @@
-/** Транслітерація (українська — за постановою КМУ № 55 від 2010 р., плюс кілька російських літер). */
 const TRANSLIT: Record<string, string> = {
   а: 'a',
   б: 'b',
@@ -44,7 +43,6 @@ const TRANSLIT: Record<string, string> = {
 
 export const SLUG_MAX = 60;
 
-/** Slug з назви: лише [a-z0-9-], без крайніх і подвійних дефісів. Порожній → "event". */
 export function slugify(title: string): string {
   const transliterated = title
     .normalize('NFKC')
@@ -60,7 +58,6 @@ export function slugify(title: string): string {
   return slug === '' ? 'event' : slug;
 }
 
-/** Наступний кандидат при колізії: base, base-2, base-3… (довжина не перевищує ліміт). */
 export function slugCandidate(base: string, attempt: number): string {
   if (attempt <= 1) return base;
   const suffix = `-${String(attempt)}`;

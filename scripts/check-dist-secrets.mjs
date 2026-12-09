@@ -1,7 +1,3 @@
-// Сканує зібраний фронтенд (dist/) на витік секретів: source maps, відомі патерни
-// ключів і реальні значення секретних змінних із .env / process.env.
-// Запускається після `vite build`; при знахідках завершується з кодом 1.
-
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +18,6 @@ const FORBIDDEN_PATTERNS = [
   { name: 'private key block', regex: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
 ];
 
-/** Простий парсер .env (KEY=value, коментарі #). */
 export function parseDotenv(text) {
   const result = {};
   for (const line of text.split(/\r?\n/)) {
@@ -32,7 +27,6 @@ export function parseDotenv(text) {
   return result;
 }
 
-/** Збирає реальні значення секретів (без плейсхолдерів і занадто коротких). */
 export function collectSecretValues(env) {
   const values = [];
   for (const key of SECRET_ENV_KEYS) {
@@ -42,9 +36,7 @@ export function collectSecretValues(env) {
     if (key === 'DATA_ENCRYPTION_KEYS') {
       try {
         values.push(...Object.values(JSON.parse(value)));
-      } catch {
-        // некоректний JSON — перевіряємо лише сам рядок
-      }
+      } catch {}
     }
   }
   return values.filter((v) => typeof v === 'string' && v.length >= 16 && !v.includes('change-me'));
@@ -58,7 +50,6 @@ function* walk(dir) {
   }
 }
 
-/** Повертає список проблем. Самі значення секретів у результат не потрапляють. */
 export function findProblems({ distDir, secretValues = [] }) {
   const problems = [];
   if (!existsSync(distDir)) return [{ file: distDir, reason: 'dist directory not found' }];

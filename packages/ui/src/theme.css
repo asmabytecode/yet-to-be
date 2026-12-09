@@ -1,8 +1,3 @@
-/*
- * Тема «підпільний зін» для сайту й адмінки. Спільні компоненти (@yet-to-be/ui) пишуть класи
- * slate/indigo/white, тому тут перевизначено самі кольори.
- * Увага: тут `white` — це темна поверхня, `slate-900` — паперовий текст, `indigo` — лайм.
- */
 @theme {
   --color-ink: #0e0d10;
   --color-paper: #efeae0;
@@ -45,7 +40,7 @@
   }
   body {
     @apply bg-ink text-paper antialiased;
-    /* Чорна «технічна» сітка 24 px і легке зерно поверх неї. */
+
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.94 0 0 0 0 0.92 0 0 0 0 0.88 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
       linear-gradient(rgb(239 234 224 / 0.07) 1px, transparent 1px),
@@ -68,7 +63,7 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
-  /* Картка в сітці не розпирає екран довгим текстом (типовий min-width: auto). */
+
   .grid > * {
     min-width: 0;
   }
@@ -77,7 +72,6 @@
   }
 }
 
-/* Кнопки спільних компонентів — пігулки капсом; головна кнопка з рожевою тінню. */
 :is(button, a).rounded-md {
   border-radius: 999px;
   font-family: var(--font-display);
@@ -88,7 +82,6 @@
   box-shadow: 0 4px 0 var(--color-pink);
 }
 
-/* Тост із прототипу: лаймова наліпка внизу, над меню й панеллю дій; натискань не перехоплює. */
 .toast-stack {
   inset: auto 16px 6.5rem;
   margin-inline: auto;

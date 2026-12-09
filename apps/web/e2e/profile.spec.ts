@@ -22,7 +22,6 @@ test.describe('профіль', () => {
   }) => {
     const user = await registerViaApi(page);
 
-    // Другий «браузер» того самого користувача.
     const other = await browser.newContext();
     const otherPage = await other.newPage();
     await loginViaApi(otherPage, user);

@@ -21,11 +21,9 @@ import { PushService } from './push.service';
 export interface NewNotification {
   kind: NotificationKind;
   text: string;
-  /** Внутрішній шлях сайту. */
   link: string | null;
 }
 
-/** Скільки рядків вставляється одним запитом (ліміт параметрів SQLite). */
 const BATCH = 500;
 
 const toDto = (row: Notification): NotificationDto => ({
@@ -70,7 +68,6 @@ export class NotificationsService {
     return this.prisma.notification.count({ where: { userId, readAt: null } });
   }
 
-  /** Чужий id нічого не змінює: умова завжди містить userId із сесії. */
   async markRead(userId: string, id: string): Promise<void> {
     await this.prisma.notification.updateMany({
       where: { id, userId, readAt: null },
@@ -78,7 +75,6 @@ export class NotificationsService {
     });
   }
 
-  /** Розсилка з адмінки: всім, мешканцям міста або одній людині. */
   async send(
     actor: { userId: string; ip: string | null },
     input: SendNotificationInput,
@@ -89,7 +85,6 @@ export class NotificationsService {
       actorId: actor.userId,
       action: ADMIN_AUDIT.NOTIFICATION_SEND,
       target: { type: 'notification', id: input.audience.type },
-      // Без тексту й email: лише кому й скільки.
       metadata: {
         audience: input.audience.type,
         recipients: recipients.length,

@@ -22,10 +22,6 @@ export function Forbidden() {
   );
 }
 
-/**
- * Вхід в адмінку: (1) сесія є — інакше на сайт до форми входу; (2) хоча б одна роль — інакше
- * 403; (3) якщо роль вимагає MFA — налаштувати або підтвердити її. Сервер перевіряє все те саме.
- */
 export function AdminGate() {
   const { t } = useTranslation();
   const session = useAdminSession();
@@ -70,7 +66,6 @@ export function AdminGate() {
   return <Outlet />;
 }
 
-/** Розділ із правами: без них — 403 усередині макета (а не редірект). */
 export function RequirePermissions({
   permissions,
   children,

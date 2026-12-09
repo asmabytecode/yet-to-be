@@ -79,7 +79,6 @@ describe('гість', () => {
     await user.click(await screen.findByRole('link', { name: 'Створити' }));
     const dialog = screen.getByRole('dialog', { name: 'Потрібен акаунт' });
     expect(router.state.location.pathname).toBe('/ideas');
-    // Свайп униз закриває шторку.
     const panel = within(dialog).getByText(/Щоб підтримувати ідеї/);
     fireEvent.touchStart(panel, { touches: [{ clientY: 100 }] });
     fireEvent.touchEnd(panel, { changedTouches: [{ clientY: 220 }] });

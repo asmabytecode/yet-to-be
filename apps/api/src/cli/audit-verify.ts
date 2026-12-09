@@ -3,14 +3,8 @@ import { NestFactory } from '@nestjs/core';
 import { AuditService } from '../modules/audit';
 import { CliModule } from './cli.module';
 
-/**
- * Перевіряє хеш-ланцюжок журналу: підміну, видалення, вставку записів.
- *   розробка:   pnpm audit:verify
- *   контейнер:  docker compose exec api node dist/cli/audit-verify.js
- * Хеш голови варто періодично зберігати поза сервером — тоді видно й обрізання хвоста.
- */
 async function main(): Promise<number> {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- літерал опцій Nest
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] });
   try {
     const verdict = await app.get(AuditService).verify();

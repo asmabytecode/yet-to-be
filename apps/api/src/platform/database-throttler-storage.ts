@@ -7,7 +7,6 @@ interface Row {
   blockedUntil: number;
 }
 
-/** Лічильник запитів у базі: один на всі копії функції. */
 export class DatabaseThrottlerStorage implements ThrottlerStorage {
   constructor(
     private readonly prisma: PrismaService,
@@ -24,7 +23,6 @@ export class DatabaseThrottlerStorage implements ThrottlerStorage {
     const now = this.now();
     const id = `${throttlerName}:${key}`;
     const until = now + ttl;
-    // Одним запитом: паралельні копії не загублять жодного звернення.
     const rows = await this.prisma.$queryRaw<Row[]>`
       INSERT INTO "rate_limits" ("key", "hits", "resetAt", "blockedUntil")
       VALUES (${id}, 1, ${until}, 0)

@@ -15,7 +15,6 @@ const BIG =
   'font-display flex h-[50px] w-full items-center justify-center gap-2 rounded-full border-2 px-4 text-center text-sm font-black uppercase active:scale-97';
 const NOTE = 'text-center font-mono text-xs font-bold uppercase';
 
-/** Чи записаний поточний користувач на цю подію. */
 export function useRegistered(eventId: string) {
   const { data: user } = useSession();
   const mine = useQuery({
@@ -30,7 +29,6 @@ export function useRegistered(eventId: string) {
   };
 }
 
-/** Головна дія на сторінці події: записатися, зняти браслет або пояснити, чому не можна. */
 export function RegistrationPanel({ event }: { event: PublicEventDto }) {
   const { t } = useTranslation();
   const toast = useToast();

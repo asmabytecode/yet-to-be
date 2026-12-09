@@ -17,7 +17,6 @@ import { communityApi } from './api';
 import { CityPicker } from './city-picker';
 import { COMMUNITY_KEY, useCities, useCommunityState } from './hooks';
 
-/** Фільтри огляду живуть в URL, тож «Назад» і перемикання вкладок їх не гублять. */
 export function useExploreFilters() {
   const { data: user } = useSession();
   const [params, setParams] = useSearchParams();
@@ -33,7 +32,6 @@ export function useExploreFilters() {
     );
   };
   return {
-    // За замовчуванням — місто з профілю; «all» означає всі міста.
     city: params.get('city') ?? user?.cityId ?? 'all',
     picked: params.get('city'),
     category: params.get('cat') ?? '',
@@ -42,7 +40,6 @@ export function useExploreFilters() {
   };
 }
 
-/** Спільна верхівка «Огляду»: місто, дзвіночок, вкладки з лічильниками, пошук, категорії. */
 export function ExploreHeader({
   tab,
   filters,
@@ -77,7 +74,6 @@ export function ExploreHeader({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        {/* Поки місто одне, вибирати нічого: показуємо лише назву. */}
         <button
           type="button"
           disabled={cities.length === 1}

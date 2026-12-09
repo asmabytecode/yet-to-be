@@ -7,17 +7,13 @@ import { isUniqueViolation } from '../errors';
 import { PrismaService } from '../prisma.service';
 
 export interface RecordAuditInput {
-  /** Користувач, якого стосується подія; null — невідомий (наприклад, невдалий вхід). */
   userId: string | null;
-  /** Хто діяв; за замовчуванням — сам userId. */
   actorId?: string | null;
   action: string;
   ipHash: string | null;
-  /** Додаткові дані. Не передавайте сюди секрети й PII (вони все одно будуть замасковані). */
   metadata: Record<string, unknown> | null;
   targetType?: string | null;
   targetId?: string | null;
-  /** За замовчуванням — id поточного HTTP-запиту. */
   requestId?: string | null;
 }
 
@@ -37,18 +33,10 @@ function isRetryable(error: unknown): boolean {
   return isUniqueViolation(error) || /SQLITE_BUSY|database is locked/i.test(String(error));
 }
 
-/**
- * Журнал безпекових і адміністративних подій. ЛИШЕ додавання й читання: методів зміни
- * чи видалення немає. Кожен запис пов'язаний з попереднім хешем (виявлення підміни).
- */
 @Injectable()
 export class AuditLogRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  /**
-   * Додає запис. Якщо передано `tx`, запис стає частиною транзакції самої дії
-   * (немає дії без запису). Інакше — власна транзакція з повтором при конкуренції.
-   */
   async record(input: RecordAuditInput, tx?: Db): Promise<AuditLog> {
     if (tx !== undefined) return this.append(tx, input);
     for (let attempt = 1; ; attempt += 1) {
@@ -92,7 +80,6 @@ export class AuditLogRepository {
     });
   }
 
-  /** Пошук для адмінки: найновіші спершу, курсорна пагінація за id. */
   search(
     filter: AuditFilter,
     page: { take: number; cursor?: { id: string }; skip?: number },
@@ -113,7 +100,6 @@ export class AuditLogRepository {
     });
   }
 
-  /** Порція ланцюжка для перевірки (seq > after), за зростанням. */
   async chainBatch(after: number, take: number): Promise<(ChainRow & { seq: number })[]> {
     const rows = await this.prisma.auditLog.findMany({
       where: { seq: { gt: after } },

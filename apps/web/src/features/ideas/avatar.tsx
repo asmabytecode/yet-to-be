@@ -4,7 +4,6 @@ import { initials } from './initials';
 
 const COLORS = ['bg-pink', 'bg-lime', 'bg-flame', 'bg-paper'];
 
-/** Кружечок з ініціалами; колір сталий для людини. */
 export function Avatar({
   name,
   seed = name,

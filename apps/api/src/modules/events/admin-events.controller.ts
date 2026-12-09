@@ -44,7 +44,6 @@ import { type EventActor, EventsService } from './events.service';
 import { RegistrationsService } from './registrations.service';
 
 const idSchema = z.uuid();
-/** Ключ ідемпотентності: необов'язковий, але якщо є — лише безпечні символи. */
 const idempotencyKeySchema = z
   .string()
   .regex(/^[A-Za-z0-9_-]{8,64}$/)
@@ -106,7 +105,6 @@ export class AdminEventsController {
     @Headers('idempotency-key') rawKey: string | undefined,
     @Req() req: Request,
   ): Promise<AdminEventDetailDto> {
-    // @Headers не приймає pipe, тому перевіряємо тим самим ZodValidationPipe вручну.
     const key = new ZodValidationPipe(idempotencyKeySchema).transform(rawKey);
     return this.events.create(actorOf(access, req), input, key ?? null);
   }
@@ -122,7 +120,6 @@ export class AdminEventsController {
     return this.events.update(actorOf(access, req), id, input);
   }
 
-  /** Повна заміна списку блоків: додавання, видалення й зміна порядку — одним запитом. */
   @Put(':id/blocks')
   @RequirePermission('events:write')
   replaceBlocks(

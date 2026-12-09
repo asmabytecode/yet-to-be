@@ -31,7 +31,6 @@ import { EventForm } from '../features/events/event-form';
 import { errorMessage, isApiError } from '../shared-errors';
 import { EventStatusBadge } from './events-list-page';
 
-/** Блоки з сервера мають id; редактору й API він не потрібен. */
 const withoutIds = (blocks: AdminEventDetailDto['blocks']): EventBlock[] =>
   blocks.map(({ type, data }) => ({ type, data }) as EventBlock);
 
@@ -40,8 +39,6 @@ export function EventNewPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const client = useQueryClient();
-  // Один ключ на відкриту форму: повторна відправка (подвійний клік, повтор після збою мережі)
-  // поверне ту саму подію, а не створить другу.
   const idempotencyKey = useRef(crypto.randomUUID());
   const create = useMutation({
     mutationFn: (input: CreateEventInput) => adminApi.events.create(input, idempotencyKey.current),
@@ -98,7 +95,6 @@ function EventEditor({ event }: { event: AdminEventDetailDto }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  /** Після будь-якої зміни сервер повертає нову версію — кладемо її в кеш, щоб наступний запит ішов з нею. */
   const remember = (next: AdminEventDto | AdminEventDetailDto): void => {
     client.setQueryData<AdminEventDetailDto>(keys.event(event.id), (current) =>
       'blocks' in next ? next : { ...next, blocks: current?.blocks ?? event.blocks },

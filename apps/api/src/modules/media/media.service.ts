@@ -24,7 +24,6 @@ import { MALWARE_SCANNER, type MalwareScanner } from './malware-scanner';
 import { MediaRepository } from './media.repository';
 import { OBJECT_STORAGE, type ObjectStorage } from './object-storage';
 
-/** Квоти на користувача за добу: захист від заповнення сховища й DoS. */
 export const MEDIA_DAILY_COUNT = 100;
 export const MEDIA_DAILY_BYTES = 500 * 1024 * 1024;
 const DAY_MS = 86_400_000;
@@ -50,10 +49,6 @@ function parseVariants(raw: string | null): Partial<Record<MediaVariant, string>
   }
 }
 
-/**
- * Медіа-пайплайн: прийом → карантин → антивірус → перекодування → публічний bucket.
- * Оригінал ніколи не віддається; у bucket media потрапляють лише згенеровані webp.
- */
 @Injectable()
 export class MediaService implements OnModuleInit {
   constructor(
@@ -91,7 +86,6 @@ export class MediaService implements OnModuleInit {
 
     const id = randomUUID();
     const { quarantine } = this.config.media.buckets;
-    // Ключ — лише id: жодних імен файлів від клієнта (path traversal неможливий).
     await this.storage.put(quarantine, id, data, { contentType: 'application/octet-stream' });
     const asset = await this.repository.create({
       id,
@@ -110,7 +104,6 @@ export class MediaService implements OnModuleInit {
     return this.toDto(asset);
   }
 
-  /** Обробка з карантину. Будь-яка помилка → rejected (fail closed), карантин чиститься завжди. */
   async process(assetId: string): Promise<void> {
     const asset = await this.repository.find(assetId);
     if (asset === null || asset.status !== 'processing') return;
@@ -161,10 +154,6 @@ export class MediaService implements OnModuleInit {
     return toPage(rows, query.limit, (row) => this.toDto(row));
   }
 
-  /**
-   * Для публічних сторінок: URL варіантів лише готових файлів. Відхилений, видалений чи ще не
-   * оброблений файл просто відсутній у результаті (сторінка покаже подію без зображення).
-   */
   async publicImages(ids: readonly string[]): Promise<Map<string, PublicImage>> {
     const rows = await this.repository.findReady(ids);
     const result = new Map<string, PublicImage>();
@@ -176,7 +165,6 @@ export class MediaService implements OnModuleInit {
     return result;
   }
 
-  /** Для інших модулів: посилатися можна лише на готовий файл. */
   async assertReady(id: string): Promise<void> {
     const asset = await this.repository.find(id);
     if (asset?.status !== 'ready') {
@@ -184,7 +172,6 @@ export class MediaService implements OnModuleInit {
     }
   }
 
-  /** Користувач може прикріпити лише власне завантаження, яке не відхилене. */
   async assertOwned(id: string, userId: string): Promise<void> {
     const asset = await this.repository.find(id);
     if (asset?.uploadedById !== userId || asset.status === 'rejected') {
@@ -205,7 +192,6 @@ export class MediaService implements OnModuleInit {
       target: { type: 'media', id },
       ip,
     });
-    // Запис лишається для журналу; файли видаляються у фоні.
     this.jobs.enqueue(PURGE_JOB, {
       keys: JSON.stringify(Object.values(parseVariants(asset.variants))),
     });

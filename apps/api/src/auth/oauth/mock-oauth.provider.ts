@@ -9,14 +9,8 @@ import {
 
 const randomUrlSafe = (bytes: number): string => randomBytes(bytes).toString('base64url');
 
-/** Шлях сторінки згоди mock-провайдера відносно глобального префікса API. */
 export const MOCK_CONSENT_PATH = 'auth/google/mock-consent';
 
-/**
- * Mock Google для E2E (OAUTH_MOCK=true, заборонено в production). Замість accounts.google.com
- * браузер потрапляє на локальну сторінку згоди, де вводиться email; цей email повертається
- * як `code`, а профіль будується детерміновано. Потік state/cookie/redirect — той самий, що з Google.
- */
 export class MockOAuthProvider implements OAuthProvider {
   readonly name = 'google';
 

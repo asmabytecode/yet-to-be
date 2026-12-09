@@ -1,9 +1,7 @@
 import { createHash } from 'node:crypto';
 
-/** prevHash першого запису ланцюжка. */
 export const AUDIT_GENESIS = 'GENESIS';
 
-/** Поля запису, що входять у хеш. userId не входить: його змінює БД (ON DELETE SET NULL). */
 export interface ChainedFields {
   seq: number;
   createdAt: Date;
@@ -17,7 +15,6 @@ export interface ChainedFields {
 }
 
 export function auditHash(prevHash: string, row: ChainedFields): string {
-  // Масив, а не об'єкт: порядок полів фіксований і не залежить від JSON.stringify ключів.
   const canonical = JSON.stringify([
     row.seq,
     prevHash,
@@ -47,11 +44,6 @@ export type ChainVerdict =
       reason: 'gap' | 'prev_mismatch' | 'hash_mismatch';
     };
 
-/**
- * Перевіряє послідовність записів (за зростанням seq): немає пропусків (видалення),
- * кожен посилається на попередній, хеш збігається (підміна). `expectedPrev` — хеш
- * останнього запису попередньої порції, щоб перевіряти великий журнал частинами.
- */
 export function verifyChain(
   rows: readonly ChainRow[],
   expectedPrev: { seq: number; hash: string } | null = null,

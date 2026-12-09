@@ -1,4 +1,3 @@
-# Зміни в цих шляхах потребують рев'ю власника (Branch protection → Require review from Code Owners).
 *                           @asmabytecode
 /.github/                   @asmabytecode
 /infra/                     @asmabytecode

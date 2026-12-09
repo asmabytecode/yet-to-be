@@ -91,7 +91,6 @@ describe('ProfilePage', () => {
     );
     const { user } = renderApp('/settings');
 
-    // HTML у userAgent не інтерпретується
     expect(await screen.findByText('<b>Evil</b>')).toBeInTheDocument();
     const revokeButtons = screen.getAllByRole('button', { name: 'Завершити' });
     expect(revokeButtons).toHaveLength(1);

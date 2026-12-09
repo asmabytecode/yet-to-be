@@ -1,4 +1,3 @@
-// Публічний API модуля audit. Інші модулі імпортують лише звідси.
 export { ADMIN_AUDIT, type AdminAuditAction } from './audit.actions';
 export { AuditModule } from './audit.module';
 export {

@@ -17,10 +17,8 @@ import type { AuthUser } from '../../common/request-context';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { MfaService } from './mfa.service';
 
-/** Підбір коду: 5 спроб на 15 хвилин (6 цифр × вікно ±1 крок). */
 const CODE_LIMIT = { default: { limit: 5, ttl: 15 * 60_000 } };
 
-/** MFA для будь-якого користувача; для ролей з requiresMfa — обов'язкова в адмінці. */
 @Controller('auth')
 export class MfaController {
   constructor(@Inject(MfaService) private readonly mfa: MfaService) {}

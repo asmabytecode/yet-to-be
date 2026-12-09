@@ -7,10 +7,6 @@ import { ToastProvider } from '../shared/ui/toast';
 
 type Router = RouterProviderProps['router'];
 
-/**
- * Корінь застосунку. Якщо сесія остаточно закінчилась (refresh не вдався) — скидаємо кеш
- * і ведемо на /login.
- */
 export function AppProviders({ client, router }: { client: QueryClient; router: Router }) {
   useEffect(() => {
     setUnauthorizedHandler(() => {
@@ -25,7 +21,6 @@ export function AppProviders({ client, router }: { client: QueryClient; router: 
 
   return (
     <QueryClientProvider client={client}>
-      {/* За дизайн-системою коротке повідомлення; помилку лишаємо довше, щоб устигнути прочитати. */}
       <ToastProvider successMs={2500} errorMs={4000}>
         <RouterProvider router={router} />
       </ToastProvider>

@@ -1,4 +1,3 @@
-/** Копіює в буфер; false, якщо браузер не дозволив. */
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

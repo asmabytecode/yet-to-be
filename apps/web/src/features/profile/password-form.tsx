@@ -16,7 +16,6 @@ interface Values {
   newPassword: string;
 }
 
-/** Зміна пароля (якщо він є) або встановлення (акаунт, створений через Google). */
 export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -30,7 +29,6 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     setError,
     formState: { errors },
   } = useForm<Values>({
-    // Для "встановити" поля currentPassword немає — окрема схема без нього.
     resolver: zodResolver(
       hasPassword ? changePasswordSchema : setPasswordSchema,
     ) as unknown as Resolver<Values>,

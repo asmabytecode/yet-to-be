@@ -19,7 +19,6 @@ const WHEN = new Intl.DateTimeFormat('uk-UA', {
   minute: '2-digit',
 });
 
-/** Коментарі під подією: читають усі, пише залогінений, видалити можна свій. */
 export function Comments({ eventId }: { eventId: string }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -112,7 +111,6 @@ export function Comments({ eventId }: { eventId: string }) {
               <b>{comment.authorName}</b>
               <span className="text-ink/60">{WHEN.format(new Date(comment.createdAt))}</span>
             </p>
-            {/* Звичайний текст: React екранує його, розмітка не виконується. */}
             <p className="mt-1 text-sm break-words whitespace-pre-wrap">{comment.body}</p>
             {user && user.handle !== '' && user.handle === comment.authorHandle ? (
               <button

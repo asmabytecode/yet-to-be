@@ -5,7 +5,6 @@ const STEPS = [
   ['minute', 60],
 ] as const;
 
-/** «щойно», «12 хв тому», «учора»; понад тиждень — звичайна дата. */
 export function ago(iso: string, now = new Date()): string {
   const seconds = Math.round((now.getTime() - new Date(iso).getTime()) / 1000);
   if (seconds < 60) return 'щойно';

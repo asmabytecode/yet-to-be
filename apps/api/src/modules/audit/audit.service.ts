@@ -13,17 +13,13 @@ export interface AuditTarget {
 }
 
 export interface AuditEntry {
-  /** Хто діяв; null — система (bootstrap-команда, міграція). */
   actorId: string | null;
   action: string;
   target?: AuditTarget;
-  /** Лише allowlist-поля, без PII і секретів (зайве все одно буде замасковано). */
   metadata?: Record<string, unknown>;
-  /** Сирий IP; у журнал потрапляє лише HMAC. */
   ip?: string | null;
 }
 
-/** Транзакція Prisma — щоб запис журналу став частиною тієї самої транзакції, що й дія. */
 export type AuditTransaction = Prisma.TransactionClient;
 
 const VERIFY_BATCH = 1000;
@@ -40,7 +36,6 @@ function parseMetadata(raw: string | null): Record<string, unknown> | null {
   }
 }
 
-/** Фасад журналу для всіх модулів: запис (з хеш-ланцюжком), пошук і перевірка цілісності. */
 @Injectable()
 export class AuditService {
   constructor(
@@ -53,7 +48,6 @@ export class AuditService {
     const ip = entry.ip ?? null;
     await this.repository.record(
       {
-        // Подія «про користувача» видна в його історії; інакше прив'язуємо до актора.
         userId: entry.target?.type === 'user' ? entry.target.id : entry.actorId,
         actorId: entry.actorId,
         action: entry.action,
@@ -95,7 +89,6 @@ export class AuditService {
     }));
   }
 
-  /** Перевіряє весь ланцюжок порціями. Хеш голови варто зберігати поза БД. */
   async verify(): Promise<ChainVerdict> {
     let head: { seq: number; hash: string } | null = null;
     let checked = 0;

@@ -9,7 +9,6 @@ import { toIdeaDto } from './idea.mapper';
 
 export const ideaNotFound = () => new AppException(404, ERROR_CODES.NOT_FOUND, 'Idea not found');
 
-/** Читання ідей і збирання DTO одним набором запитів (без N+1). */
 @Injectable()
 export class IdeaViewService {
   constructor(
@@ -54,7 +53,6 @@ export class IdeaViewService {
     return dto;
   }
 
-  /** Подію ідеї скасував сам автор (а не команда сайту). */
   async cancelledByAuthor(idea: Pick<Idea, 'eventId' | 'authorId'>): Promise<boolean> {
     if (idea.eventId === null) return false;
     const count = await this.prisma.event.count({
@@ -68,7 +66,6 @@ export class IdeaViewService {
     return count > 0;
   }
 
-  /** Видима всім: не видалена й не прихована. */
   async requireVisible(id: string): Promise<Idea> {
     const idea = await this.prisma.idea.findFirst({
       where: { id, deletedAt: null, hiddenAt: null },
@@ -77,7 +74,6 @@ export class IdeaViewService {
     return idea;
   }
 
-  /** Власна ідея (навіть прихована). Чужа дає той самий 404, що й неіснуюча. */
   async requireOwn(userId: string, id: string): Promise<Idea> {
     const idea = await this.prisma.idea.findFirst({
       where: { id, authorId: userId, deletedAt: null },

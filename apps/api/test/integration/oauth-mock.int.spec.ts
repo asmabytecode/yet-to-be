@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { API, createTestApp, type TestApp } from '../test-app';
 
-// Виконується до імпортів: ConfigModule читає env під час завантаження модуля.
 vi.hoisted(() => {
   process.env['OAUTH_MOCK'] = 'true';
 });

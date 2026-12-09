@@ -9,7 +9,6 @@ import { Can } from '../app/access';
 import { errorMessage } from '../shared-errors';
 import { formatDateTime, useCursorList } from '../shared/lists';
 
-/** Контакт відкривається окремим запитом (і записом у журналі) лише на вимогу. */
 function Contact({ offer }: { offer: AdminOfferDto }) {
   const { t } = useTranslation();
   const toast = useToast();

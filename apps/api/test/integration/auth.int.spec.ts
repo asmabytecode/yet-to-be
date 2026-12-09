@@ -23,7 +23,6 @@ describe('auth (e2e)', () => {
       .post(`${API}/auth/register`)
       .set('X-CSRF-Token', token)
       .send({ email: address, password: PASSWORD, displayName: 'Ada' });
-    // Після входу сервер ротує CSRF-токен: актуальне значення — у Set-Cookie.
     return {
       agent,
       token: cookieValue(res.headers['set-cookie'], 'ytb_csrf') ?? token,

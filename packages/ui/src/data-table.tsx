@@ -14,17 +14,12 @@ interface DataTableProps<T> {
   rows: readonly T[];
   rowKey: (row: T) => string;
   emptyText: string;
-  /** Курсорна пагінація: «Показати ще», якщо сервер повернув nextCursor. */
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
   loadMoreLabel?: string;
 }
 
-/**
- * Універсальна таблиця адмінки. Серверна пагінація, фільтри й сортування живуть у сторінці
- * (стан в URL), таблиця лише показує. caption — для читачів екрана.
- */
 export function DataTable<T>({
   caption,
   columns,

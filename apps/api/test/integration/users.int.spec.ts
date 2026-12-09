@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ERROR_CODES } from '@yet-to-be/shared';
+import { buildAad, EncryptionService } from '../../src/infra/crypto/encryption.service';
 import { FakeOAuthProvider } from '../fake-oauth-provider';
 import { API, createTestApp, PASSWORD, signIn, signUp, type TestApp } from '../test-app';
 
@@ -16,7 +17,6 @@ describe('users/me (e2e)', () => {
     await ctx.close();
   });
 
-  /** Користувач, створений лише через Google (без пароля). */
   async function googleUser() {
     provider.profile = {
       provider: 'google',
@@ -77,9 +77,14 @@ describe('users/me (e2e)', () => {
 
       const rows = await ctx.db.prisma.user.findMany({ where: { displayName: 'Ada L' } });
       expect(rows).toHaveLength(1);
-      expect(rows[0]?.firstNameEncrypted?.startsWith('v1:k1:')).toBe(true);
-      expect(rows[0]?.firstNameEncrypted).not.toContain('Ada');
-      expect(rows[0]?.lastNameEncrypted).not.toContain('Lovelace');
+      const [stored] = rows;
+      if (!stored?.firstNameEncrypted || !stored.lastNameEncrypted) {
+        throw new Error('Expected both encrypted names in the database');
+      }
+      const encryption = ctx.app.get(EncryptionService);
+      const aad = (field: string) => buildAad('users', field, stored.id);
+      expect(encryption.decrypt(stored.firstNameEncrypted, aad('firstName'))).toBe('Ada');
+      expect(encryption.decrypt(stored.lastNameEncrypted, aad('lastName'))).toBe('Lovelace');
     });
 
     it('clears optional fields with an empty string', async () => {

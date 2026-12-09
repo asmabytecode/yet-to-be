@@ -6,10 +6,6 @@ import { adminApi, keys } from '../../api/admin-api';
 import { Can } from '../../app/access';
 import { errorMessage } from '../../shared-errors';
 
-/**
- * Вибір готового зображення з медіатеки (посилатися можна лише на ready-файли): велике прев'ю
- * вибраного фото та мініатюри для вибору.
- */
 export function MediaSelect({
   label,
   value,
@@ -28,13 +24,11 @@ export function MediaSelect({
   const items = media.data?.items ?? [];
   const inputId = useId();
   const client = useQueryClient();
-  // Нове фото одразу стає вибраним: не треба ходити в медіатеку й шукати його за номером.
   const [local, setLocal] = useState<string>();
   const upload = useMutation({
     mutationFn: async (file: File) => {
       setLocal(await readPreview(file));
       let asset = await adminApi.media.upload(await resizeImage(file));
-      // Сервер перевіряє й перекодовує фото у фоні: чекаємо, але не довше хвилини.
       for (let attempt = 0; asset.status === 'processing' && attempt < 60; attempt += 1) {
         await new Promise((done) => setTimeout(done, 1000));
         asset = await adminApi.media.get(asset.id);
@@ -50,7 +44,6 @@ export function MediaSelect({
     },
   });
   const selected = items.find((item) => item.id === value);
-  // Поки сервер перевіряє нове фото, показуємо його з комп'ютера.
   const preview = local ?? selected?.variants?.md ?? selected?.variants?.thumb;
   const option = (checked: boolean) =>
     cn(

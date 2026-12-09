@@ -14,7 +14,6 @@ import { useToast } from '../shared/ui/toast';
 import { ActionBar, TapeStrip } from '../shared/ui/decor';
 import { btnLime, btnOutline } from '../shared/ui/zine';
 
-/** Екрани 10 «Створити ідею» та 11 «Перегляд». Чернетка не губиться при переходах. */
 export function CreatePage() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -36,7 +35,6 @@ export function CreatePage() {
       clearDraft();
       toast.success(t('create.published'));
       await refresh();
-      // За макетом — у стрічку, де новий флаєр перший; місто — те, де його опубліковано.
       void navigate(`/ideas?city=${encodeURIComponent(idea.city.id)}`, { replace: true });
     },
     onError: (error) => {

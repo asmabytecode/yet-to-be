@@ -32,7 +32,6 @@ export const USER_AUDIT = {
   SESSION_REVOKED: 'user.session_revoked',
 } as const;
 
-/** Профіль користувача: читання, редагування, пароль, сесії, прив'язані акаунти. */
 @Injectable()
 export class UsersService {
   constructor(
@@ -49,7 +48,6 @@ export class UsersService {
     return buildAad('users', 'email', userId);
   }
 
-  /** Готує запис нового користувача: id заздалегідь (потрібен для AAD), email зашифровано. */
   buildNewUser(
     email: string,
     displayName: string,
@@ -67,7 +65,6 @@ export class UsersService {
     };
   }
 
-  /** Мапер у DTO: розшифровує поля й ніколи не віддає хеші та службові дані. */
   async toDto(user: User): Promise<UserDto> {
     const linked = await this.oauthAccounts.listForUser(user.id);
     const providers: UserDto['providers'] = [];
@@ -128,7 +125,6 @@ export class UsersService {
     return this.toDto(user);
   }
 
-  /** Зміна пароля: перевірка поточного, відкликання всіх інших сесій. */
   async changePassword(
     userId: string,
     currentSessionId: string,
@@ -141,7 +137,6 @@ export class UsersService {
       throw new AppException(409, ERROR_CODES.CONFLICT, 'Password is not set for this account');
     }
     if (!(await this.passwords.verify(user.passwordHash, input.currentPassword))) {
-      // 400, а не 401: фронтенд на 401 намагається оновити токен.
       throw new AppException(
         400,
         ERROR_CODES.AUTH_INVALID_CREDENTIALS,
@@ -155,7 +150,6 @@ export class UsersService {
     await this.record(USER_AUDIT.PASSWORD_CHANGED, userId, ctx, { revokedSessions: revoked });
   }
 
-  /** Встановлення пароля для акаунта без пароля (створеного через Google). */
   async setPassword(userId: string, input: SetPasswordInput, ctx: ClientContext): Promise<void> {
     const user = await this.requireUser(userId);
     if (user.passwordHash !== null) {
@@ -166,7 +160,6 @@ export class UsersService {
     await this.record(USER_AUDIT.PASSWORD_SET, userId, ctx);
   }
 
-  /** Відв'язує Google. Не можна залишити акаунт без способу входу. */
   async unlinkGoogle(userId: string, ctx: ClientContext): Promise<void> {
     const user = await this.requireUser(userId);
     if (user.passwordHash === null) {
@@ -197,7 +190,6 @@ export class UsersService {
     }));
   }
 
-  /** Чужа або неіснуюча сесія → 404 (а не 403), щоб не підтверджувати існування id (IDOR). */
   async revokeSession(
     userId: string,
     sessionId: string,

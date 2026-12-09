@@ -13,13 +13,6 @@ import { isFreshStepUp, MfaService } from './mfa.service';
 
 const forbidden = () => new AppException(403, ERROR_CODES.FORBIDDEN, 'Forbidden');
 
-/**
- * Глобальний guard після JwtAuthGuard:
- *   1) права з БД (deny-by-default для адмін-контролерів);
- *   2) MFA, якщо хоч одна роль користувача її вимагає;
- *   3) свіжий step-up для маршрутів з @RequireStepUp.
- * Маршрути без @RequirePermission (поза адмінкою) пропускає без змін.
- */
 @Injectable()
 export class PermissionGuard implements CanActivate {
   constructor(
@@ -46,7 +39,6 @@ export class PermissionGuard implements CanActivate {
 
     const req = context.switchToHttp().getRequest<AppRequest>();
     const user = req.user;
-    // @Public() разом із @RequirePermission — помилка конфігурації: закриваємо.
     if (user === undefined) throw forbidden();
 
     const access = await this.iam.getAccess(user.id);

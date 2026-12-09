@@ -31,7 +31,6 @@ export class AuthController {
     @Inject(IamService) private readonly iam: IamService,
   ) {}
 
-  /** Видає CSRF-токен (якщо cookie вже є — повертає наявний). Викликається перед формами входу. */
   @Public()
   @Get('csrf')
   csrf(@Req() req: Request, @Res({ passthrough: true }) res: Response): CsrfResponse {
@@ -104,7 +103,6 @@ export class AuthController {
     this.cookies.clearSession(res);
   }
 
-  /** Поточний користувач і його права (для UI; сервер перевіряє права сам на кожен запит). */
   @Get('session')
   async session(@CurrentUser() user: AuthUser): Promise<{ user: UserDto; access: AccessDto }> {
     const [dto, access] = await Promise.all([

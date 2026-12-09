@@ -46,7 +46,6 @@ describe('push (integration)', () => {
     return { ...session, id: (session.res.body as { user: { id: string } }).user.id };
   }
 
-  /** Куди пішли push після сповіщення цих людей. */
   async function notify(...userIds: string[]): Promise<string[]> {
     send.mockClear();
     await ctx.app

@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import type { MfaRecoveryCode, UserMfa } from '../../generated/prisma/client';
 
-/** Таблиці MFA. Секрети приходять уже зашифрованими, коди — уже захешованими. */
 @Injectable()
 export class MfaRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -11,7 +10,6 @@ export class MfaRepository {
     return this.prisma.userMfa.findUnique({ where: { userId } });
   }
 
-  /** Новий (ще не підтверджений) секрет; старі резервні коди видаляються. */
   async startSetup(userId: string, secretEncrypted: string): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.mfaRecoveryCode.deleteMany({ where: { userId } }),
@@ -35,10 +33,6 @@ export class MfaRepository {
     ]);
   }
 
-  /**
-   * Атомарно фіксує використаний крок: оновлення спрацює лише якщо крок новіший за
-   * збережений, тож два паралельні запити з одним кодом не пройдуть обидва.
-   */
   async consumeStep(userId: string, step: number): Promise<boolean> {
     const { count } = await this.prisma.userMfa.updateMany({
       where: { userId, OR: [{ lastUsedStep: null }, { lastUsedStep: { lt: step } }] },

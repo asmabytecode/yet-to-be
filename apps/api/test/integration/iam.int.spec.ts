@@ -33,7 +33,6 @@ describe('IAM: roles, permissions and admin routes (integration)', () => {
     const ownerEmail = email();
     owner = await signUp(ctx, ownerEmail);
     await ctx.app.get(OwnerBootstrapService).grantOwner(ownerEmail);
-    // Роль owner вимагає MFA; увімкнення заодно дає свіжий step-up для критичних дій.
     await enableMfa(owner);
   });
   afterAll(async () => {
@@ -163,7 +162,6 @@ describe('IAM: roles, permissions and admin routes (integration)', () => {
       const member = await user();
       await grant(owner, member.email, role.id).expect(204);
       expect((await accessOf(member)).permissions).toEqual(['events:read', 'events:write']);
-      // У редактора немає roles:read.
       await member.agent.get(`${API}/admin/roles`).expect(403);
 
       const assignment = await ctx.db.prisma.userRole.findFirstOrThrow({
@@ -279,7 +277,6 @@ describe('IAM: roles, permissions and admin routes (integration)', () => {
       ).body as RoleDto;
       const member = await user();
       await grant(owner, member.email, role.id).expect(204);
-      // Повторна видача ідемпотентна.
       await grant(owner, member.email, role.id).expect(204);
 
       const inUse = await owner.agent

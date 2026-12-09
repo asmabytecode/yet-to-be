@@ -5,7 +5,6 @@ import {
   type OAuthProvider,
 } from '../src/auth/oauth/oauth-provider';
 
-/** Тестова реалізація провайдера: жодних запитів до Google. */
 export class FakeOAuthProvider implements OAuthProvider {
   readonly name = 'google';
   profile: OAuthProfile = {

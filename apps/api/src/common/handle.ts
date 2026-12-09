@@ -1,4 +1,3 @@
-/** Транслітерація за постановою КМУ №55 (спрощено: без особливих форм на початку слова). */
 const LETTERS: Record<string, string> = {
   а: 'a',
   б: 'b',
@@ -37,7 +36,6 @@ const LETTERS: Record<string, string> = {
   ё: 'e',
 };
 
-/** Основа нікнейма з імені: латиниця, цифри, крапки. Порожній результат → «user». */
 export function handleBase(name: string): string {
   const latin = Array.from(name.toLowerCase(), (char) => LETTERS[char] ?? char).join('');
   const base = latin

@@ -6,7 +6,6 @@ import { Sheet } from '../../shared/ui/sheet';
 import { useToast } from '../../shared/ui/toast';
 import { communityApi } from '../community/api';
 
-/** Скарга на ідею: потрапляє до модераторів в адмінці. */
 export function ReportSheet({ ideaId, onClose }: { ideaId: string; onClose: () => void }) {
   const { t } = useTranslation();
   const toast = useToast();

@@ -7,7 +7,6 @@ import { PrismaService } from '../../database/prisma.service';
 import { HashingService } from '../../infra/crypto/hashing.service';
 import { InterestDigestService } from './interest-digest.service';
 
-/** Щоденний запуск з Vercel Cron: тижневі сповіщення й прибирання старих лічильників. */
 @Controller('cron')
 export class CronController {
   constructor(
@@ -21,7 +20,6 @@ export class CronController {
   @Public()
   async daily(@Headers('authorization') header: string | undefined): Promise<{ status: 'ok' }> {
     const secret = this.config.cronSecret;
-    // Без секрету чи з чужим — «такої сторінки немає».
     if (secret === undefined || !this.hashing.safeEqual(header ?? '', `Bearer ${secret}`)) {
       throw new AppException(404, ERROR_CODES.NOT_FOUND, 'Not found');
     }

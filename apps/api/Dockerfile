@@ -1,11 +1,13 @@
 # syntax=docker/dockerfile:1
-# Production-образ API. Збирається з кореня монорепо:
-#   docker build -f apps/api/Dockerfile .
-# Debian slim, а не alpine: better-sqlite3 і argon2 ставляться з готових glibc-бінарників.
 
 ARG NODE_IMAGE=node:22-bookworm-slim
 
-FROM ${NODE_IMAGE} AS base
+FROM ${NODE_IMAGE} AS system
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssl \
+ && rm -rf /var/lib/apt/lists/*
+
+FROM system AS base
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
@@ -15,31 +17,32 @@ RUN corepack enable
 WORKDIR /repo
 
 FROM base AS build
-# Компілятор — лише запасний варіант, якщо для нативного модуля немає готового бінарника.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 make g++ \
  && rm -rf /var/lib/apt/lists/*
-# Шар із залежностями інвалідується лише при зміні lockfile.
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch --frozen-lockfile
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile --filter "api..." --filter yet-to-be
 RUN pnpm --filter "api..." run build
-# Лише production-залежності й файли з "files" у apps/api/package.json.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm --filter api deploy --prod --legacy /out
+RUN pnpm --filter api exec prisma version \
+ && engine="$(find /repo/node_modules/.pnpm -type f -path '*/@prisma/engines/schema-engine-*' -perm /111 -print -quit)" \
+ && install -m 0555 "$engine" /out/schema-engine \
+ && /out/schema-engine --version
 
-FROM ${NODE_IMAGE} AS runtime
+FROM system AS runtime
 ENV NODE_ENV=production \
     CHECKPOINT_DISABLE=1 \
-    PRISMA_HIDE_UPDATE_MESSAGE=1
+    PRISMA_HIDE_UPDATE_MESSAGE=1 \
+    PRISMA_SCHEMA_ENGINE_BINARY=/app/schema-engine
 WORKDIR /app
 RUN groupadd --system app \
  && useradd --system --gid app --home-dir /app --shell /usr/sbin/nologin app \
  && mkdir -p /app/data \
  && chown app:app /app/data
-# Код належить root і лише читається користувачем app; писати можна тільки в /app/data (volume).
 COPY --from=build /out ./
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 USER app

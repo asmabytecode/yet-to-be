@@ -32,7 +32,6 @@ import { UsersService } from './users.service';
 const PASSWORD_LIMIT = { default: { limit: 5, ttl: 15 * 60_000 } };
 const idSchema = z.uuid();
 
-/** Усі маршрути — тільки /me: id користувача береться з токена, а не з URL. */
 @Controller('users/me')
 export class UsersController {
   constructor(@Inject(UsersService) private readonly users: UsersService) {}

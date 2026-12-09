@@ -1,8 +1,6 @@
 import { type Draft, EMPTY_DRAFT } from './idea-form';
 
-// localStorage: чернетка переживає перезавантаження, але не вихід і не чужий акаунт.
 const KEY = 'ytb_draft';
-// Запас на випадок, коли сховище вимкнене (приватний режим): чернетка живе, доки відкрита вкладка.
 let memory: string | null = null;
 
 function read(): { userId?: unknown; draft?: unknown } {
@@ -10,7 +8,7 @@ function read(): { userId?: unknown; draft?: unknown } {
   try {
     raw = localStorage.getItem(KEY) ?? memory;
   } catch {
-    // Лишаємо копію з пам'яті.
+    raw = memory;
   }
   try {
     return (JSON.parse(raw ?? 'null') as object | null) ?? {};
@@ -25,7 +23,6 @@ export function loadDraft(userId: string): Draft {
     return EMPTY_DRAFT;
   }
   const stored = saved.draft as Record<string, unknown>;
-  // Беремо лише відомі поля того самого типу: старий чи зіпсований запис форму не зламає.
   const entries = Object.entries(EMPTY_DRAFT).map(([key, empty]) => {
     const value = stored[key];
     const same =
@@ -44,7 +41,7 @@ export function saveDraft(userId: string, draft: Draft): void {
   try {
     localStorage.setItem(KEY, memory);
   } catch {
-    // Вимкнене або переповнене сховище: є копія в пам'яті.
+    return;
   }
 }
 
@@ -53,6 +50,6 @@ export function clearDraft(): void {
   try {
     localStorage.removeItem(KEY);
   } catch {
-    // Нема сховища — нема що стирати.
+    return;
   }
 }

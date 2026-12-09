@@ -8,7 +8,6 @@ const ROW =
   'border-paper/20 flex w-full items-center border-b py-3 text-left text-[15px] font-medium';
 const ARROW = 'text-paper/50 ml-auto font-mono text-[10.5px]';
 
-/** «Поділитися застосунком» і «Онбординг знову»: колишнє меню «⋯», перенесене в профіль. */
 export function AppRows() {
   const { t } = useTranslation();
   const toast = useToast();

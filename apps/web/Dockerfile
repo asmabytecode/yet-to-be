@@ -1,6 +1,4 @@
 # syntax=docker/dockerfile:1
-# Production-образ фронтенду: статика сайту й адмінки + reverse proxy на API. Збирається з кореня монорепо:
-#   docker build -f apps/web/Dockerfile .
 
 ARG NODE_IMAGE=node:22-bookworm-slim
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1-alpine
@@ -18,20 +16,14 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch --frozen-lock
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile --filter "web..." --filter "admin..." --filter yet-to-be
-# Лише публічні значення (VITE_PUBLIC_*); секрети в бандл потрапити не можуть.
 ARG VITE_PUBLIC_APP_NAME="YET TO BE"
 ENV VITE_PUBLIC_APP_NAME=${VITE_PUBLIC_APP_NAME}
-# build = tsc + vite build + check-dist-secrets (падає, якщо в dist є секрети чи source maps).
-# Адмінка збирається окремим бандлом (base /admin/) і кладеться поруч із сайтом.
 RUN pnpm --filter "web..." --filter "admin..." run build
 
 FROM ${NGINX_IMAGE} AS runtime
-# Підтягуємо виправлення ОС-пакетів, випущені після збирання базового образу (Trivy: CRITICAL з fix).
-# Це робиться від root, далі образ повертається на непривілейований uid 101.
 USER root
 RUN apk upgrade --no-cache
 USER 101
-# Образ nginx-unprivileged працює від uid 101 і слухає 8080.
 COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY infra/nginx/snippets/ /etc/nginx/snippets/
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html

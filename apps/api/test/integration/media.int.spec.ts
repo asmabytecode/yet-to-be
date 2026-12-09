@@ -7,7 +7,6 @@ import { ADMIN_ROLE_ID, OwnerBootstrapService } from '../../src/modules/iam';
 import { EICAR, type InMemoryObjectStorage, OBJECT_STORAGE } from '../../src/modules/media';
 import { API, type AuthSession, createTestApp, enableMfa, signUp, type TestApp } from '../test-app';
 
-// Малі ліміти, щоб перевірити відмови без гігантських файлів. До імпорту AppModule.
 vi.hoisted(() => {
   process.env.MEDIA_MAX_BYTES = '300000';
   process.env.MEDIA_MAX_PIXELS = '1000000';
@@ -62,7 +61,6 @@ describe('media pipeline (integration)', () => {
 
   it('accepts an image, re-encodes it into webp variants and empties the quarantine', async () => {
     const res = await upload(editor, await solid(800, 400).png().toBuffer());
-    // Тіло відповіді в повідомленні — щоб одразу бачити причину, якщо завантаження відхилено.
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     const created = res.body as MediaAssetDto;
     expect(created.status).toBe('processing');

@@ -22,10 +22,6 @@ import { MediaModule } from './modules/media';
 import { NotificationsModule } from './modules/notifications';
 import { PlatformModule } from './platform/platform.module';
 
-/**
- * Порядок глобальних guards важливий: спочатку rate limit (дешево відсікає флуд),
- * потім CSRF, потім автентифікація, потім права (RBAC, Етап 14).
- */
 @Module({
   imports: [
     AppConfigModule,

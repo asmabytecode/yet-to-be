@@ -10,7 +10,6 @@ import { clearDraft } from '../ideas/draft-store';
 import { authApi } from './api';
 import { useEndSession } from './use-session';
 
-/** Вихід із підтвердженням «Точно вийти?»; після нього — стрічка ідей у гостьовому режимі. */
 export function useLogout() {
   const { t } = useTranslation();
   const endSession = useEndSession();
@@ -21,12 +20,10 @@ export function useLogout() {
     setOpen(false);
   };
   const logout = useMutation({
-    // Спершу відписати пристрій, поки сесія ще є; збій не заважає виходу.
     mutationFn: async () => {
       await disablePush().catch(() => undefined);
       await authApi.logout();
     },
-    // Навіть якщо сервер недоступний, локально сесію закінчуємо: cookie все одно протухне.
     onSettled: () => {
       close();
       endSession();

@@ -2,11 +2,6 @@ import { ERROR_CODES, type Permission, SYSTEM_ROLE_KEYS } from '@yet-to-be/share
 import { AppException } from '../../common/app-exception';
 import type { Access } from './access';
 
-/**
- * Політики IAM — чисті функції без БД, щоб їх можна було перевірити таблично.
- * Головне правило: ніхто не може дати (ні собі, ні іншим) більше, ніж має сам.
- */
-
 export interface RoleShape {
   key: string;
   isSystem: boolean;
@@ -17,7 +12,6 @@ export function hasPermissions(access: Access, required: readonly Permission[]):
   return access.isOwner || required.every((permission) => access.permissions.has(permission));
 }
 
-/** Чи має актор кожне з прав (owner має все). */
 export function covers(actor: Access, permissions: Iterable<Permission>): boolean {
   if (actor.isOwner) return true;
   for (const permission of permissions) {
@@ -43,7 +37,6 @@ export function assertCanUpdateRole(
   nextPermissions: readonly Permission[] | undefined,
 ): void {
   if (role.key === SYSTEM_ROLE_KEYS.OWNER) throw systemRole();
-  // Системну роль admin редагує лише owner: інакше адмін міг би розширити сам себе.
   if (role.isSystem && !actor.isOwner) throw systemRole();
   if (!covers(actor, role.permissions)) throw escalation();
   if (nextPermissions !== undefined && !covers(actor, nextPermissions)) throw escalation();
@@ -54,10 +47,6 @@ export function assertCanDeleteRole(actor: Access, role: RoleShape): void {
   if (!covers(actor, role.permissions)) throw escalation();
 }
 
-/**
- * Видача або зняття ролі. Актор не змінює себе, не чіпає owner'а і не керує тими,
- * хто має права, яких немає в нього.
- */
 export function assertCanChangeAssignment(actor: Access, target: Access, role: RoleShape): void {
   if (role.key === SYSTEM_ROLE_KEYS.OWNER) throw systemRole();
   if (actor.userId === target.userId) throw selfModification();

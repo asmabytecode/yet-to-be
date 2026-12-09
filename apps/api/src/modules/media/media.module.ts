@@ -31,7 +31,6 @@ import { S3ObjectStorage } from './s3-object-storage';
       inject: [AppConfigService],
       useFactory: (config: AppConfigService): ObjectStorage => {
         if (config.media.storageDriver === 's3') return new S3ObjectStorage(config.media.s3);
-        // Тестам — пам'ять; розробці — тека apps/api/data/media, щоб фото не зникали.
         return config.app.nodeEnv === 'development'
           ? new DiskObjectStorage('data/media')
           : new InMemoryObjectStorage();

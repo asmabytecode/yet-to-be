@@ -8,10 +8,6 @@ import { SessionsRepository } from '../database/repositories/sessions.repository
 import { AuthCookies } from './auth-cookies';
 import { TokenService } from './token.service';
 
-/**
- * Глобальний guard: усе закрито, якщо не позначено @Public(). Перевіряє підпис JWT і
- * те, що сесія досі активна, тому logout відкликає доступ одразу, а не після закінчення TTL.
- */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(

@@ -52,7 +52,6 @@ export class RegistrationsService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    // Заблокований акаунт не займає місць на майбутніх подіях.
     this.bus.subscribe('user.blocked', async ({ userId }) => {
       const cancelled = await this.cancelUpcomingForUser(userId);
       if (cancelled > 0)
@@ -82,7 +81,6 @@ export class RegistrationsService implements OnModuleInit {
     };
   }
 
-  /** Скасування власного запису. Повторне скасування — не помилка (ідемпотентно). */
   async cancelOwn(userId: string, eventId: string): Promise<void> {
     const event = await this.events.findPublicById(eventId);
     if (event === null) throw notFound();
@@ -143,7 +141,6 @@ export class RegistrationsService implements OnModuleInit {
     });
   }
 
-  /** Id майбутніх подій, на які користувач записаний (для кнопок «Іду»). */
   async upcomingEventIds(userId: string): Promise<string[]> {
     const rows = await this.repository.findUpcomingForUser(userId, this.clock.now());
     return rows.map((row) => row.eventId);

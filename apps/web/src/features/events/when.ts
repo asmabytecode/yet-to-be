@@ -12,11 +12,9 @@ export type When = keyof typeof WHEN;
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Київський календарний день: північ UTC тієї самої дати, щоб рахувати дні без поясів. */
 const day = (at: Date) => new Date(`${kyivInputs(at).date}T00:00Z`);
 const months = (at: Date) => at.getUTCFullYear() * 12 + at.getUTCMonth();
 
-/** Фільтр афіші за датою (за київським календарем). */
 export function matchesWhen(when: When, iso: string, now: Date): boolean {
   if (when === 'all') return true;
   const date = day(new Date(iso));

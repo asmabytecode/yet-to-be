@@ -34,10 +34,6 @@ export function buildErrorBody(
   return body;
 }
 
-/**
- * Єдиний формат помилок. Для невідомих винятків клієнт бачить лише "Internal server error",
- * а деталі (stack) йдуть тільки в лог, прив'язані до requestId.
- */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);

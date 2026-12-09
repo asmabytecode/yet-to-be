@@ -9,7 +9,6 @@ describe('HashingService', () => {
     const a = service.blindIndex('Ada@Example.com');
     expect(service.blindIndex('  ada@example.com ')).toBe(a);
     expect(service.blindIndex('ADA@EXAMPLE.COM')).toBe(a);
-    // "é" як один символ і як "e" + комбінований акцент
     expect(service.blindIndex('josé@example.com')).toBe(service.blindIndex('josé@example.com'));
   });
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { matchesWhen } from './when';
 
-// Середа, 2 грудня 2026.
 const NOW = new Date(2026, 11, 2, 12);
 const at = (month: number, day: number) => new Date(2026, month, day, 19).toISOString();
 

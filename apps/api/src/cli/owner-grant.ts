@@ -4,19 +4,13 @@ import { emailSchema } from '@yet-to-be/shared';
 import { OwnerBootstrapService } from '../modules/iam';
 import { CliModule } from './cli.module';
 
-/**
- * Призначає власника (owner). Запускається лише на сервері, не через HTTP:
- *   розробка:   pnpm owner:grant you@example.com
- *   контейнер:  docker compose exec api node dist/cli/owner-grant.js you@example.com
- * Користувач має бути вже зареєстрований. Власник один.
- */
 async function main(): Promise<number> {
   const email = emailSchema.safeParse(process.argv[2]);
   if (!email.success) {
     process.stderr.write('Usage: owner:grant <email>\n');
     return 2;
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- літерал опцій Nest
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const app = await NestFactory.createApplicationContext(CliModule, { logger: ['error', 'warn'] });
   try {
     const result = await app.get(OwnerBootstrapService).grantOwner(email.data);

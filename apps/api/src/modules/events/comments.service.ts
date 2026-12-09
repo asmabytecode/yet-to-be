@@ -33,13 +33,11 @@ export class CommentsService {
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
-  /** Читати й писати можна лише там, де є публічна сторінка (опублікована або скасована подія). */
   async listPublic(eventId: string, query: PaginationQuery): Promise<ListResponse<CommentDto>> {
     await this.requireEvent(eventId, true);
     return this.page(eventId, query);
   }
 
-  /** Для команди: коментарі будь-якої невидаленої події. */
   async listForTeam(eventId: string, query: PaginationQuery): Promise<ListResponse<CommentDto>> {
     await this.requireEvent(eventId, false);
     return this.page(eventId, query);
@@ -54,7 +52,6 @@ export class CommentsService {
     return toDto(row);
   }
 
-  /** Свій коментар; чужий для автора запиту «не існує». */
   async removeOwn(userId: string, eventId: string, id: string): Promise<void> {
     const { count } = await this.prisma.eventComment.deleteMany({
       where: { id, eventId, userId },

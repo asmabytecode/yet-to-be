@@ -1,6 +1,3 @@
-// Чекає, доки URL почне відповідати 2xx (наприклад, readiness API після `docker compose up`).
-//   node scripts/wait-for.mjs http://localhost:8080/api/v1/health/ready [timeoutSeconds=120]
-
 export async function waitFor(
   url,
   { timeoutMs = 120_000, intervalMs = 1_000, fetchImpl = fetch } = {},

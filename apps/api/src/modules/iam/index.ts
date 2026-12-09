@@ -1,4 +1,3 @@
-// Публічний API модуля iam. Інші частини застосунку імпортують лише звідси.
 export { type Access, buildAccess } from './access';
 export { ADMIN_ROLE_ID, OWNER_ROLE_ID } from './iam.constants';
 export { covers, hasPermissions } from './iam.policy';

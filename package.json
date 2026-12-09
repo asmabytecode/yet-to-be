@@ -1,11 +1,21 @@
 {
   "name": "yet-to-be",
-  "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "YET TO BE — monorepo (NestJS API + React web)",
+  "author": "asma",
+  "license": "UNLICENSED",
+  "homepage": "https://yet-to-be.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asmabytecode/yet-to-be.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asmabytecode/yet-to-be/issues"
+  },
+  "private": true,
   "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "node scripts/check-ports.mjs && turbo run dev",

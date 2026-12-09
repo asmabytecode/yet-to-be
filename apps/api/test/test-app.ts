@@ -15,12 +15,10 @@ export const API = '/api/v1';
 export interface TestApp {
   app: NestExpressApplication;
   db: TestDatabase;
-  /** Нова "браузерна сесія" з власним cookie jar. */
   agent: () => ReturnType<typeof request.agent>;
   close: () => Promise<void>;
 }
 
-/** Піднімає повний застосунок поверх ізольованої SQLite-БД з реальних міграцій. */
 export async function createTestApp(
   extraControllers: Type[] = [],
   oauthProvider?: OAuthProvider,
@@ -41,7 +39,7 @@ export async function createTestApp(
   }
   const moduleRef = await builder.compile();
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- літерал опцій Nest
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
   configureApp(app, app.get(AppConfigService));
   await app.init();
@@ -57,7 +55,6 @@ export async function createTestApp(
   };
 }
 
-/** Додає до запиту CSRF-токен: спочатку GET /auth/csrf, далі заголовок X-CSRF-Token. */
 export async function csrfToken(agent: ReturnType<typeof request.agent>): Promise<string> {
   const res = await agent.get(`${API}/auth/csrf`);
   return (res.body as { csrfToken: string }).csrfToken;
@@ -77,7 +74,6 @@ export interface AuthSession {
   csrf: string;
 }
 
-/** Реєстрація нового користувача; повертає браузерну сесію й актуальний CSRF-токен. */
 export async function signUp(
   t: TestApp,
   address: string,
@@ -92,7 +88,6 @@ export async function signUp(
   return { agent, res, csrf: cookieValue(res.headers['set-cookie'], 'ytb_csrf') ?? token };
 }
 
-/** Вхід існуючого користувача в новій браузерній сесії. */
 export async function signIn(
   t: TestApp,
   address: string,
@@ -107,7 +102,6 @@ export async function signIn(
   return { agent, res, csrf: cookieValue(res.headers['set-cookie'], 'ytb_csrf') ?? token };
 }
 
-/** Вмикає MFA в цій сесії; повертає секрет (для наступних кодів — `totp(secret, Date.now() + 30_000)`). */
 export async function enableMfa(session: AuthSession): Promise<string> {
   const setup = await session.agent
     .post(`${API}/auth/mfa/setup`)
@@ -122,7 +116,6 @@ export async function enableMfa(session: AuthSession): Promise<string> {
   return secret;
 }
 
-/** Повторне підтвердження паролем (step-up) у цій сесії. */
 export async function stepUp(session: AuthSession, password = PASSWORD): Promise<void> {
   await session.agent
     .post(`${API}/auth/step-up`)

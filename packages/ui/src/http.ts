@@ -2,10 +2,8 @@ import type { ErrorCode } from '@yet-to-be/shared';
 
 export const API_BASE = '/api/v1';
 
-/** У production cookie має префікс __Host-; у dev — ні. */
 const CSRF_COOKIE_NAMES = ['__Host-ytb_csrf', 'ytb_csrf'];
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
-/** На ці шляхи 401 означає "невірні дані", а не "протух access-токен" — refresh не потрібен. */
 const NO_REFRESH_PATHS = new Set([
   '/auth/login',
   '/auth/register',
@@ -19,7 +17,6 @@ export interface ApiIssue {
   code: string;
 }
 
-/** Помилка API у єдиному форматі бекенду. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -34,15 +31,8 @@ export class ApiError extends Error {
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  /** JSON-тіло або FormData (завантаження файлів). */
   body?: unknown;
-  /** Додаткові заголовки (наприклад, Idempotency-Key). */
   headers?: Record<string, string>;
-  /**
-   * Що робити, якщо сесія остаточно закінчилась (refresh не вдався):
-   * 'redirect' (за замовчуванням) — викликати глобальний обробник (очистити кеш → /login);
-   * 'ignore' — лише кинути помилку (так працює перевірка сесії для гостя).
-   */
   onUnauthorized?: 'redirect' | 'ignore';
 }
 
@@ -83,7 +73,6 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
 
   const init: RequestInit = { method, credentials: 'include', headers };
   if (options.body instanceof FormData) {
-    // multipart: межу (boundary) і Content-Type виставляє браузер.
     init.body = options.body;
   } else if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -98,10 +87,6 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
 
 let inflightRefresh: Promise<boolean> | null = null;
 
-/**
- * Single-flight: скільки б запитів одночасно не отримали 401, на сервер піде один /auth/refresh,
- * решта чекає на його результат. Інакше ротація токена зламала б паралельні запити.
- */
 function refreshSession(): Promise<boolean> {
   inflightRefresh ??= (async () => {
     try {
@@ -133,11 +118,6 @@ async function toResult<T>(response: Response): Promise<T> {
   );
 }
 
-/**
- * Запит до API. Токенів JavaScript не бачить: сесія живе в httpOnly cookies, а CSRF-токен
- * (єдиний читабельний) додається в заголовок для методів, що змінюють стан.
- * На 401 — один refresh і повтор запиту; якщо refresh не вдався — сесія закінчилась.
- */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const response = await send(path, options);
   if (response.status !== 401 || NO_REFRESH_PATHS.has(path)) {

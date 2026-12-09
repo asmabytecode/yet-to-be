@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
 
-/** Валідний набір змінних для тестів. Усі секрети — випадкові, нічого не захардкоджено. */
 export function buildValidEnv(overrides: Record<string, string> = {}): Record<string, string> {
   const key32 = (): string => randomBytes(32).toString('base64');
   return {
@@ -9,7 +8,6 @@ export function buildValidEnv(overrides: Record<string, string> = {}): Record<st
     API_PORT: '3000',
     API_PREFIX: 'api',
     TRUST_PROXY: 'false',
-    // Тести не впираються в rate limit; окремі тести вмикають його явно.
     THROTTLE_DISABLED: 'true',
     DATABASE_URL: 'file:./data/test.db',
     JWT_ACCESS_SECRET: randomBytes(64).toString('base64'),

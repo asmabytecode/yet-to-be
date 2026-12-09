@@ -9,11 +9,8 @@ import { CLOCK, type Clock } from '../../platform/clock';
 import { JobQueue } from '../../platform/job-queue';
 
 const JOB = 'notifications.push';
-/** Скільки людей читається одним запитом (ліміт параметрів SQLite). */
 const USERS_BATCH = 500;
-/** Скільки пристроїв отримує сповіщення одночасно. */
 const PARALLEL = 20;
-/** Пристроїв на людину: старіші забуваються. */
 const MAX_DEVICES = 10;
 
 export interface PushMessage {
@@ -45,7 +42,6 @@ export class PushService {
     return { publicKey: this.config.push?.publicKey ?? null };
   }
 
-  /** Пристрій належить тому, хто підписав його останнім. */
   async subscribe(userId: string, sessionId: string, input: PushSubscribeInput): Promise<void> {
     const session = await this.prisma.session.findFirst({
       where: { id: sessionId, userId },
@@ -83,7 +79,6 @@ export class PushService {
     });
   }
 
-  /** Надсилання після відповіді клієнту. Без повторів, щоб ніхто не отримав двічі. */
   enqueue(userIds: readonly string[], message: PushMessage): void {
     if (this.config.push === null || userIds.length === 0) return;
     this.jobs.enqueue(
@@ -108,7 +103,6 @@ export class PushService {
     for (let start = 0; start < userIds.length; start += USERS_BATCH) {
       const rows = await this.activeSubscriptions(userIds.slice(start, start + USERS_BATCH));
       for (let at = 0; at < rows.length; at += PARALLEL) {
-        // Збій одного пристрою не зупиняє решту.
         await Promise.allSettled(
           rows.slice(at, at + PARALLEL).map(async (row) => {
             const subscription = pushSubscribeSchema.parse(
@@ -122,7 +116,6 @@ export class PushService {
               });
             } catch (error) {
               const status = (error as { statusCode?: number }).statusCode;
-              // Підписки більше не існує — прибираємо.
               if (status === 404 || status === 410) {
                 await this.prisma.pushSubscription.deleteMany({ where: { id: row.id } });
               }
@@ -133,7 +126,6 @@ export class PushService {
     }
   }
 
-  /** Лише активні акаунти й пристрої, з яких не вийшли (вихід, відкликання сесії, пароль). */
   private async activeSubscriptions(userIds: string[]) {
     const rows = await this.prisma.pushSubscription.findMany({
       where: { userId: { in: userIds } },

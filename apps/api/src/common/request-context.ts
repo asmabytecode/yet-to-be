@@ -1,15 +1,10 @@
 import type { Request } from 'express';
 
-/** Користувач, якого guard записує в запит після перевірки access-токена. */
 export interface AuthUser {
   id: string;
   sessionId: string;
 }
 
-/**
- * Права користувача, обчислені PermissionGuard з БД на цей запит. Тип описано тут, щоб
- * common не залежав від модуля iam; повний тип — `Access` у modules/iam.
- */
 export interface AccessSnapshot {
   userId: string;
   roleKeys: readonly string[];
@@ -20,7 +15,6 @@ export interface AccessSnapshot {
 
 export type AppRequest = Request & { user?: AuthUser; access?: AccessSnapshot };
 
-/** Контекст клієнта для аудиту й сесій. */
 export interface ClientContext {
   ip: string | null;
   userAgent: string | null;

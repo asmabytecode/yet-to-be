@@ -10,7 +10,6 @@ import {
   verifyTotp,
 } from './totp';
 
-// RFC 6238, Appendix B (SHA1): секрет "12345678901234567890", 8 цифр.
 const RFC_SECRET = base32Encode(Buffer.from('12345678901234567890', 'ascii'));
 
 describe('TOTP (RFC 6238)', () => {
@@ -50,7 +49,6 @@ describe('TOTP (RFC 6238)', () => {
     expect(step).not.toBeNull();
     expect(verifyTotp(secret, totp(secret, now - 30_000), now, null)).not.toBeNull();
     expect(verifyTotp(secret, totp(secret, now - 120_000), now, null)).toBeNull();
-    // Повторне використання того самого коду.
     expect(verifyTotp(secret, code, now, step)).toBeNull();
     expect(verifyTotp(secret, '000000', now, null) === null || code === '000000').toBe(true);
   });

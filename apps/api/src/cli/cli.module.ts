@@ -6,7 +6,6 @@ import { AuditModule } from '../modules/audit';
 import { IamModule } from '../modules/iam';
 import { PlatformModule } from '../platform/platform.module';
 
-/** Мінімальний контекст для серверних команд: без HTTP, guards і логера запитів. */
 @Module({
   imports: [AppConfigModule, PlatformModule, DatabaseModule, CryptoModule, AuditModule, IamModule],
 })

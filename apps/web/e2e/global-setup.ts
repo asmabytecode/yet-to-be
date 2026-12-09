@@ -13,7 +13,6 @@ import {
 } from './admin-support';
 import { API, buildUser, type TestUser } from './support';
 
-// Як і playwright.config.ts, global-setup — частина конфігурації E2E, тож читає оточення напряму.
 // eslint-disable-next-line n/no-process-env
 const OWNER_GRANT_CMD = process.env['E2E_OWNER_GRANT_CMD'];
 const ADMIN_ROLE_ID = '00000000-0000-4000-8000-000000000002';
@@ -32,7 +31,6 @@ function saveOwner(owner: OwnerState): void {
 }
 
 async function signUpOrIn(ctx: APIRequestContext, user: TestUser): Promise<number> {
-  // Схема реєстрації строга: лише ці три поля (секрет TOTP із OwnerState сюди не потрапляє).
   const registered = await api(ctx, 'POST', '/auth/register', {
     email: user.email,
     password: user.password,
@@ -46,7 +44,6 @@ async function signUpOrIn(ctx: APIRequestContext, user: TestUser): Promise<numbe
   return login.status();
 }
 
-/** Власника призначає лише серверна команда (не HTTP) — як у production. */
 function grantOwner(email: string): void {
   const command = OWNER_GRANT_CMD;
   try {
@@ -95,17 +92,11 @@ async function verifyMfa(ctx: APIRequestContext, owner: OwnerState): Promise<voi
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const verified = await api(ctx, 'POST', '/auth/mfa/verify', { code: totp(owner.secret) });
     if (verified.ok()) return;
-    // Код цього 30-секундного кроку вже використано (захист від повтору) — чекаємо наступний.
     await new Promise((done) => setTimeout(done, 31_000));
   }
   throw new Error('Owner MFA verification failed');
 }
 
-/**
- * Готує адмін-акаунти для E2E адмінки: власник (owner:grant через docker compose exec + TOTP)
- * видає системну роль admin кільком новим користувачам. Лише для локального стеку: для
- * віддаленого стенда адмін-сценарії пропускаються (там немає доступу до серверної команди).
- */
 export default async function globalSetup(config: FullConfig): Promise<void> {
   rmSync(ADMINS_FILE, { force: true });
   const baseURL = config.projects[0]?.use.baseURL ?? 'http://localhost:8080';

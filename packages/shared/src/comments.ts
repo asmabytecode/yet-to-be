@@ -8,7 +8,6 @@ export const createCommentSchema = z.strictObject({
 });
 export type CreateCommentInput = z.infer<typeof createCommentSchema>;
 
-/** Публічний коментар: лише ім'я й нікнейм автора, без внутрішніх ідентифікаторів. */
 export const commentDtoSchema = z.object({
   id: z.string(),
   authorName: z.string(),

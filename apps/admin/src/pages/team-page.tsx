@@ -34,7 +34,6 @@ export function TeamPage() {
   const [picked, setRoleId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Найчастіше додають адміністратора, тож ця роль вибрана одразу.
   const roleId = picked ?? roles.data?.items.find((role) => role.key === 'admin')?.id ?? '';
 
   const refresh = (): void => {

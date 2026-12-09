@@ -6,7 +6,6 @@ import { server } from './test/server';
 
 configure({ asyncUtilTimeout: 4000 });
 
-// Node-fetch не приймає відносні URL, а застосунок ходить на /api/v1/... (той самий origin).
 const nativeFetch = globalThis.fetch.bind(globalThis);
 globalThis.fetch = (input, init) =>
   nativeFetch(
@@ -16,8 +15,6 @@ globalThis.fetch = (input, init) =>
     init,
   );
 
-// jsdom підміняє AbortController/AbortSignal своїми, а undici (Node) приймає лише рідні:
-// React Router створює Request із jsdom-сигналом і падає. У тестах сигнал просто відкидаємо.
 const NativeRequest = globalThis.Request;
 class TestRequest extends NativeRequest {
   constructor(input: RequestInfo | URL, init?: RequestInit) {

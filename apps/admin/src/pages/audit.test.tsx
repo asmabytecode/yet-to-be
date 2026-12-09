@@ -37,7 +37,6 @@ describe('журнал дій', () => {
     expect(await screen.findAllByText('admin.user.block')).toHaveLength(2);
     expect(screen.getByText('система')).toBeInTheDocument();
     expect(screen.getAllByText('user:22222222')).toHaveLength(2);
-    // Метадані — лише текст: тег не стає елементом.
     expect(table.querySelector('script')).toBeNull();
     expect(table).toHaveTextContent('{"reason":"<script>alert(1)</script>"}');
 

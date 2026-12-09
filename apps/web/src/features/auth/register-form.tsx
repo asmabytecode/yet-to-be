@@ -34,7 +34,6 @@ export function RegisterForm() {
     defaultValues: { email: '', password: '', displayName: '' },
   });
 
-  // Місто не обирають: Львів додається до форми сам, щойно прийде з сервера.
   const cityId = useLviv()?.id;
   useEffect(() => {
     if (cityId !== undefined) setValue('cityId', cityId);

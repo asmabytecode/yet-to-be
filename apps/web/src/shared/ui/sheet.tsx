@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/cn';
 
-/** Паперова шторка з рваним краєм (на комп'ютері — по центру). Затемнення й Escape закривають. */
 export function Sheet({
   title,
   subtitle,
@@ -14,7 +13,6 @@ export function Sheet({
 }: {
   title: string;
   subtitle?: string;
-  /** Малюнок над заголовком; тоді шапка по центру. */
   art?: ReactNode;
   titleClass?: string;
   onClose: () => void;
@@ -49,7 +47,6 @@ export function Sheet({
         tabIndex={-1}
         className="sheet-in torn-top bg-paper text-ink no-scrollbar relative max-h-[90vh] w-full overflow-y-auto px-[18px] pt-[30px] pb-9 md:max-w-md"
         onTouchStart={(event) => {
-          // Свайп униз закриває лише з самого верху і не заважає виділяти текст у полях.
           const field = (event.target as HTMLElement).closest('input, textarea, select');
           const top = event.currentTarget.scrollTop <= 0 && field === null;
           swipeFrom.current = top ? (event.touches[0]?.clientY ?? null) : null;

@@ -31,7 +31,6 @@ export interface OAuthStart {
 const asString = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' ? value : undefined;
 
-/** Вибирає ім'я для акаунта з профілю провайдера; не коротше 2 і не довше 60 символів. */
 export function deriveDisplayName(name: string | null, email: string): string {
   const candidate = (name ?? '')
     .replaceAll(/\p{Cc}/gu, '')
@@ -59,7 +58,6 @@ export class OAuthService {
     return { url, transaction: { ...transaction, returnTo: safeReturnTo(returnTo) } };
   }
 
-  /** Повний обробник повернення від провайдера. Будь-яка проблема → OAuthError. */
   async complete(
     query: OAuthCallbackQuery,
     transaction: OAuthTransaction | undefined,
@@ -78,9 +76,7 @@ export class OAuthService {
     return { result, returnTo: safeReturnTo(transaction.returnTo) };
   }
 
-  /** Чотири гілки зв'язування акаунтів із ТЗ. */
   async signIn(profile: OAuthProfile, ctx: ClientContext, now = new Date()): Promise<AuthResult> {
-    // 1. Google-акаунт уже прив'язаний → вхід у нього.
     const linked = await this.accounts.findByProviderAccount(profile.provider, profile.subject);
     if (linked !== null) {
       const user = await this.users.findById(linked.userId);
@@ -89,10 +85,8 @@ export class OAuthService {
       return this.auth.startSession(user, ctx, now);
     }
 
-    // 2. Непідтверджений email — відмова: інакше можна захопити чужий акаунт.
     if (!profile.emailVerified) throw new OAuthError('Provider email is not verified');
 
-    // 3. Є користувач з таким email → прив'язати.
     const existing = await this.users.findByEmailBlindIndex(this.hashing.blindIndex(profile.email));
     if (existing !== null) {
       try {
@@ -112,7 +106,6 @@ export class OAuthService {
       return this.auth.startSession(existing, ctx, now);
     }
 
-    // 4. Новий користувач без пароля.
     const input = this.usersService.buildNewUser(
       profile.email,
       deriveDisplayName(profile.name, profile.email),

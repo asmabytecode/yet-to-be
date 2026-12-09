@@ -1,8 +1,3 @@
-// Перевіряє захисні заголовки розгорнутого стеку (Nginx + API). Використовується в CI після
-// `docker compose up` і як smoke-тест після деплою.
-//   node scripts/check-headers.mjs http://localhost:8080
-// Exit code 1, якщо знайдено хоч одну проблему.
-
 const REQUIRED_SPA = {
   'content-security-policy': (v) =>
     v.includes("default-src 'self'") && v.includes("frame-ancestors 'none'"),
@@ -19,7 +14,6 @@ const REQUIRED_API = {
   'cache-control': (v) => v.includes('no-store'),
 };
 
-/** Заголовки, що не повинні розкривати технології чи версії. */
 function leakProblems(headers) {
   const problems = [];
   if (headers.get('x-powered-by') !== null) problems.push('x-powered-by must be absent');
@@ -29,11 +23,6 @@ function leakProblems(headers) {
   return problems;
 }
 
-/**
- * Чиста функція: перевіряє набір заголовків за правилами. Повертає список проблем.
- * @param {Headers} headers
- * @param {Record<string, (value: string) => boolean>} rules
- */
 export function checkHeaders(headers, rules) {
   const problems = leakProblems(headers);
   for (const [name, isValid] of Object.entries(rules)) {
@@ -44,13 +33,11 @@ export function checkHeaders(headers, rules) {
   return problems;
 }
 
-/** Знаходить шлях першого JS-бандла в index.html, щоб перевірити заголовки статики. */
 const ASSET_PATTERNS = {
   '': /src="(\/assets\/[^"]+\.js)"/,
   '/admin': /src="(\/admin\/assets\/[^"]+\.js)"/,
 };
 
-/** @param {string} html @param {'' | '/admin'} [prefix] застосунок: сайт або адмінка */
 export function firstAssetPath(html, prefix = '') {
   return ASSET_PATTERNS[prefix].exec(html)?.[1] ?? null;
 }
@@ -85,11 +72,9 @@ async function run(baseUrl) {
     ]);
   }
 
-  // SPA-фолбек теж має всі заголовки.
   const deep = await get('/profile');
   report.push(['/profile', checkHeaders(deep.headers, REQUIRED_SPA)]);
 
-  // Адмінка: ті самі заголовки + noindex; глибокі посилання віддають index.html адмінки.
   const admin = await get('/admin/');
   const adminHtml = await admin.text();
   report.push([

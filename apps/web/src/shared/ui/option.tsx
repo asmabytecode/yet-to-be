@@ -1,7 +1,6 @@
 import { cn } from '../lib/cn';
 import { Icon } from './icons';
 
-/** Пункт вибору на паперовій шторці: квадратик із галочкою. */
 export function Option({
   on,
   onClick,

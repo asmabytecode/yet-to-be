@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/** Значення, яке оновлюється після паузи у введенні. */
 export function useDebounced<T>(value: T, ms = 300): T {
   const [settled, setSettled] = useState(value);
   useEffect(() => {

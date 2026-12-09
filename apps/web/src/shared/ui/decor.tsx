@@ -4,8 +4,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '../lib/cn';
 import { Icon } from './icons';
 
-/** Дрібний декор стилю «зін» за прототипом. Лише класи: strict CSP не дозволяє style-атрибути. */
-
 export function Sticker({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
@@ -64,7 +62,6 @@ export function Barcode({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn('barcode h-[22px] w-[110px]', className)} />;
 }
 
-/** Заголовок розділу: лаймовий квадрат і лінія. */
 export function Section({ children, id }: { children: ReactNode; id?: string }) {
   return (
     <h2
@@ -76,7 +73,6 @@ export function Section({ children, id }: { children: ReactNode; id?: string }) 
   );
 }
 
-/** Пігулка з числом («118 людей йдуть»). */
 export function StatPill({
   value,
   label,
@@ -104,7 +100,6 @@ export function StatPill({
   );
 }
 
-/** Рамка з «ручками» поверх великої обкладинки. */
 export function HeroFrame() {
   return (
     <div aria-hidden="true" className="border-ink pointer-events-none absolute inset-4 border">
@@ -117,13 +112,11 @@ export function HeroFrame() {
   );
 }
 
-/** Кругла «Назад»: на попередній екран, а при прямому заході — на `fallback`. */
 export function BackButton({ fallback, className }: { fallback: string; className?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { key } = location;
-  // Екран може сам сказати, куди вести «Назад» (наприклад, після призначення події).
   const backTo = (location.state as { backTo?: string } | null)?.backTo;
   return (
     <button
@@ -144,7 +137,6 @@ export function BackButton({ fallback, className }: { fallback: string; classNam
   );
 }
 
-/** Закріплені внизу дії (на телефоні — замість меню). */
 export function ActionBar({ children }: { children: ReactNode }) {
   return (
     <div className="from-ink via-ink fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t via-70% to-transparent px-4 pt-6 pb-8 md:sticky md:px-0 md:pb-4">

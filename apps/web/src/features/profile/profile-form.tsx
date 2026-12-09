@@ -24,7 +24,6 @@ function valuesOf(user: UserDto): FormValues {
   };
 }
 
-/** Лише змінені поля: решту сервер не чіпає, а зайві дані не летять мережею. */
 export function changedFields(initial: FormValues, current: FormValues): UpdateProfileInput {
   const diff: UpdateProfileInput = {};
   for (const field of FIELDS) {

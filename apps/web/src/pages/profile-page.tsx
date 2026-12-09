@@ -21,7 +21,7 @@ export function ProfilePage() {
   if (user === null) {
     return (
       <div className="mx-auto flex max-w-sm flex-col items-center gap-3 pt-14 text-center">
-        <Mascot body="lime" className="w-[130px]" />
+        <Mascot mood="nonchalant" className="w-[170px]" />
         <h1 className="text-3xl">{t('profile.guestTitle')}</h1>
         <p className="text-paper/60 text-sm">{t('profile.guestText')}</p>
         <Link to="/login" state={{ from: '/profile' }} className={`${btnLime} gap-2`}>
@@ -45,7 +45,6 @@ export function ProfilePage() {
             {t('nav.admin')}
           </a>
         ) : null}
-        {/* На комп'ютері вихід є у верхньому меню. */}
         <div className="md:hidden">
           <button type="button" className={`${ROW} text-pink`} onClick={logout.ask}>
             {t('badge.logout')}

@@ -33,7 +33,6 @@ export interface AdminSession {
 
 type QueryValue = string | number | undefined | null;
 
-/** Рядок запиту з непорожніх значень (сервер усе одно перевіряє allowlist параметрів). */
 export function toQuery(params: Record<string, QueryValue>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -107,7 +106,6 @@ export const adminApi = {
     list: (params: Record<string, QueryValue>) =>
       request<ListResponse<AdminEventDto>>(`/admin/events${toQuery(params)}`),
     get: (id: string) => request<AdminEventDetailDto>(`/admin/events/${id}`),
-    /** Ключ ідемпотентності: подвійний клік не створить дві події. */
     create: (input: CreateEventInput, idempotencyKey: string) =>
       request<AdminEventDetailDto>('/admin/events', {
         method: 'POST',
@@ -139,7 +137,6 @@ export const adminApi = {
   },
 };
 
-/** Ключі кешу TanStack Query: в одному місці, щоб інвалідація була передбачуваною. */
 export const keys = {
   session: ['session'] as const,
   mfa: ['mfa'] as const,

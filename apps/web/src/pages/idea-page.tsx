@@ -25,7 +25,6 @@ function Actions({ idea, mine }: { idea: IdeaDto; mine: boolean }) {
     setSheet(null);
   };
   const { data: state } = useCommunityState();
-  // Гість тиснув «Допомогти» — після входу одразу відкриваємо форму.
   const [loginFor, setLoginFor] = useState<'help' | 'report'>('help');
   useIntent({ kind: 'help', id: idea.id }, state !== undefined, () => {
     if (!mine) setSheet('help');
@@ -99,7 +98,6 @@ function Details({ idea }: { idea: IdeaDto }) {
   );
 }
 
-/** Екран 08 «Сторінка ідеї». */
 export function IdeaPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();

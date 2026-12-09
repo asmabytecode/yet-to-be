@@ -87,7 +87,6 @@ export class EventsRepository {
     }
   }
 
-  /** Оновлення лише якщо версія збігається; повертає нову подію або null (конфлікт/немає). */
   async updateVersioned(id: string, version: number, data: EventWrite): Promise<Event | null> {
     const { count } = await this.prisma.event.updateMany({
       where: { id, version, deletedAt: null },
@@ -133,7 +132,6 @@ export class EventsRepository {
         deletedAt: null,
         ...(status === undefined ? {} : { status }),
         ...(query.q === undefined ? {} : { title: { contains: query.q } }),
-        // Теги зберігаються JSON-масивом: шукаємо точний елемент у лапках.
         ...(query.tag === undefined ? {} : { tags: { contains: `"${query.tag}"` } }),
         ...(Object.keys(startsAt).length === 0 ? {} : { startsAt }),
       },
@@ -151,7 +149,6 @@ export class EventsRepository {
     return new Map(rows.map((row) => [row.id, row.name]));
   }
 
-  /** Хто записаний на подію — кому повідомити про перенесення чи скасування. */
   async registeredUserIds(eventId: string): Promise<string[]> {
     const rows = await this.prisma.eventRegistration.findMany({
       where: { eventId, status: 'registered' },
@@ -160,7 +157,6 @@ export class EventsRepository {
     return rows.map((row) => row.userId);
   }
 
-  /** Публічний список: опубліковані події, що ще не закінчились, найближчі спершу. */
   listPublic(
     filter: { tag?: string | undefined; city?: string | undefined; category?: string | undefined },
     now: Date,
@@ -173,7 +169,6 @@ export class EventsRepository {
         status: 'published',
         endsAt: { gt: now },
         ...(filter.tag === undefined ? {} : { tags: { contains: `"${filter.tag}"` } }),
-        // Подія без міста (наприклад, онлайн) видна за будь-якого вибору.
         ...(filter.city === undefined ? {} : { OR: [{ cityId: filter.city }, { cityId: null }] }),
         ...(filter.category === undefined ? {} : { category: filter.category }),
       },
@@ -181,7 +176,6 @@ export class EventsRepository {
     });
   }
 
-  /** Публічна сторінка: опублікована або скасована (щоб посилання не ламались) подія. */
   findPublicBySlug(slug: string): Promise<EventWithBlocks | null> {
     return this.prisma.event.findFirst({
       where: { slug, deletedAt: null, status: { in: ['published', 'cancelled'] } },
@@ -195,7 +189,6 @@ export class EventsRepository {
     });
   }
 
-  /** Чи посилається жива подія на файл (обкладинка або фото спікера в блоках). */
   async usesAsset(assetId: string): Promise<boolean> {
     const count = await this.prisma.event.count({
       where: {

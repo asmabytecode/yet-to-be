@@ -29,7 +29,6 @@ export class AdminRolesController {
     return this.iam.listRoles();
   }
 
-  /** Каталог прав для форми ролі. */
   @Get('catalog')
   @RequirePermission('roles:read')
   catalog(): { permissions: readonly Permission[] } {

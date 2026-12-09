@@ -1,10 +1,8 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 
-/** Порт сховища файлів. Реалізації: S3 (MinIO/AWS) і в пам'яті (тести, розробка). */
 export interface ObjectStorage {
   put(bucket: string, key: string, body: Buffer, options: PutOptions): Promise<void>;
-  /** Читає об'єкт повністю, але не більше maxBytes (інакше помилка). */
   get(bucket: string, key: string, maxBytes: number): Promise<Buffer>;
   delete(bucket: string, key: string): Promise<void>;
 }
@@ -23,7 +21,6 @@ export class ObjectTooLargeError extends Error {
   }
 }
 
-/** Сховище в пам'яті. У production заборонене валідацією env (STORAGE_DRIVER). */
 export class InMemoryObjectStorage implements ObjectStorage {
   readonly objects = new Map<string, { body: Buffer; options: PutOptions }>();
 
@@ -45,10 +42,6 @@ export class InMemoryObjectStorage implements ObjectStorage {
   }
 }
 
-/**
- * Для локальної розробки без S3: файли лежать на диску й переживають перезапуск API.
- * У production, як і сховище в пам'яті, не вмикається (STORAGE_DRIVER=s3).
- */
 export class DiskObjectStorage implements ObjectStorage {
   private readonly root: string;
 

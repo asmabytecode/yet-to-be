@@ -7,14 +7,12 @@ import { Can } from '../../app/access';
 import { errorMessage } from '../../shared-errors';
 import { formatDateTime } from '../../shared/lists';
 
-/** Модерація коментарів: команда бачить і прибирає будь-який. */
 export function CommentsCard({ eventId }: { eventId: string }) {
   const { t } = useTranslation();
   const toast = useToast();
   const client = useQueryClient();
   const [target, setTarget] = useState<string | null>(null);
   const key = ['comments', eventId];
-  // shortcut: показуємо 100 найновіших; коли коментарів стане більше — додати «ще».
   const query = useQuery({ queryKey: key, queryFn: () => adminApi.events.comments(eventId) });
   const remove = useMutation({
     mutationFn: (id: string) => adminApi.events.removeComment(eventId, id),

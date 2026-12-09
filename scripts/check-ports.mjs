@@ -1,6 +1,3 @@
-// Перед `pnpm dev`: якщо порти вже зайняті (зазвичай іншим запуском), пояснити це одразу,
-// а не падати посеред виводу turbo.
-//   node scripts/check-ports.mjs
 import { connect } from 'node:net';
 
 const PORTS = [
@@ -22,7 +19,6 @@ function answers(port, host) {
   });
 }
 
-/** Vite слухає ::1, а API — 0.0.0.0, тому перевіряємо обидві адреси. */
 export async function busyPorts(ports, hosts = ['127.0.0.1', '::1']) {
   const busy = await Promise.all(
     ports.map(async (port) =>

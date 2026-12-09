@@ -6,7 +6,6 @@ export interface ValidationIssue {
   code: string;
 }
 
-/** Помилка з явним кодом для клієнта. Повідомлення не повинно містити введених значень. */
 export class AppException extends HttpException {
   constructor(
     status: number,

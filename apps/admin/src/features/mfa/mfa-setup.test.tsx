@@ -29,7 +29,6 @@ describe('налаштування MFA', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Отримати ключ' }));
     expect(await screen.findByDisplayValue('JBSWY3DPEHPK3PXP')).toBeInTheDocument();
-    // QR із тим самим otpauth-посиланням — для сканування телефоном.
     expect(screen.getByRole('img', { name: 'QR-код для застосунку-автентифікатора' }).tagName).toBe(
       'svg',
     );

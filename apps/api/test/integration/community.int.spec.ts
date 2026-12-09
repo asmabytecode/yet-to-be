@@ -79,7 +79,6 @@ describe('community (integration)', () => {
         .body as ListResponse<NotificationDto>
     ).items;
 
-  /** Увімкнення MFA вже дає свіже підтвердження — для перевірок скидаємо його. */
   async function forgetStepUp() {
     await ctx.db.prisma.session.updateMany({ data: { stepUpAt: null } });
   }
@@ -166,7 +165,6 @@ describe('community (integration)', () => {
     const off = await call(fan, 'delete', `/ideas/${created.id}/interest`).expect(200);
     expect((off.body as IdeaDto).interestCount).toBe(0);
     await call(fan, 'put', `/ideas/${created.id}/interest`).expect(200);
-    // Про приріст автор дізнається раз на тиждень, а не після кожного «хочу».
     expect((await notices(author)).filter((item) => item.kind === 'interest')).toHaveLength(0);
   });
 
@@ -249,7 +247,6 @@ describe('community (integration)', () => {
     const visible = await ctx.agent().get(`${API}/ideas/${created.id}`).expect(200);
     expect((visible.body as IdeaDto).title).toBe('Без реклами');
 
-    // Видалення — критична дія: без свіжого підтвердження не можна.
     await forgetStepUp();
     await call(editor, 'delete', `/admin/ideas/${created.id}`).expect(403);
     await stepUp(owner);
@@ -324,7 +321,6 @@ describe('community (integration)', () => {
   });
 
   it('keeps Lviv the only city and sends notifications', async () => {
-    // Проєкт лише у Львові: HTTP-шляху, щоб додати чи змінити місто, немає.
     await call(editor, 'post', '/admin/cities', { name: 'Тернопіль' }).expect(404);
     await call(editor, 'patch', `/admin/cities/${LVIV}`, { name: 'Луцьк' }).expect(404);
     await call(editor, 'delete', `/admin/cities/${LVIV}`).expect(404);
@@ -334,7 +330,6 @@ describe('community (integration)', () => {
     await call(resident, 'patch', '/users/me', { cityId: LVIV }).expect(200);
     await call(resident, 'patch', '/users/me', { cityId: resident.id }).expect(400);
 
-    // Розсилка мешканцям міста — лише з підтвердженням.
     await forgetStepUp();
     const message = { audience: { type: 'city', cityId: LVIV }, text: 'Привіт, Львове' };
     await call(editor, 'post', '/admin/notifications', message).expect(403);
@@ -373,7 +368,6 @@ describe('community (integration)', () => {
     expect(posted.status).toBe(201);
     await call(author, 'post', '/ideas/cover').expect(400);
 
-    // Локальна роздача фото зі сховища в пам'яті.
     let url: string | undefined;
     await vi.waitFor(async () => {
       const list = (await call(author, 'get', '/users/me/ideas').expect(200))
@@ -388,7 +382,6 @@ describe('community (integration)', () => {
     expect(image.headers['content-type']).toBe('image/webp');
     expect(image.headers['content-security-policy']).toContain('sandbox');
 
-    // Фото ідеї переходить у подію, створену з неї.
     const made = await call(author, 'post', `/ideas/${(posted.body as IdeaDto).id}/schedule`, {
       place: 'Двір',
       entry: 'free',

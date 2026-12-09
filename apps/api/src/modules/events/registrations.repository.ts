@@ -12,12 +12,6 @@ interface Page {
 }
 type Tx = Prisma.TransactionClient;
 
-/**
- * Записи на події. Місткість гарантує один атомарний UPDATE з умовою
- * `capacity IS NULL OR registeredCount < capacity` у тій самій транзакції, що й рядок запису:
- * дві паралельні спроби на останнє місце не пройдуть обидві ні в SQLite, ні в PostgreSQL
- * (рядок події блокується UPDATE-ом). Унікальний індекс (eventId, userId) не дає записатися двічі.
- */
 @Injectable()
 export class RegistrationsRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -55,18 +49,15 @@ export class RegistrationsRepository {
         return 'registered';
       });
     } catch (error) {
-      // Паралельний запис того самого користувача: друга транзакція відкочена разом із +1.
       if (isUniqueViolation(error)) return 'already';
       throw error;
     }
   }
 
-  /** Скасувати активний запис і звільнити місце. false — запис уже не активний. */
   cancel(id: string, reason: RegistrationCancelReason, now: Date): Promise<boolean> {
     return this.prisma.$transaction((tx) => this.cancelIn(tx, id, reason, now));
   }
 
-  /** Майбутні активні записи користувача (для скасування при блокуванні акаунта). */
   findUpcomingForUser(userId: string, now: Date): Promise<EventRegistration[]> {
     return this.prisma.eventRegistration.findMany({
       where: { userId, status: 'registered', event: { startsAt: { gt: now } } },
@@ -85,7 +76,6 @@ export class RegistrationsRepository {
     });
   }
 
-  /** Активні записи користувача на живі (не видалені) події, найближчі спершу. */
   listForUser(userId: string, page: Page): Promise<(EventRegistration & { event: Event })[]> {
     return this.prisma.eventRegistration.findMany({
       ...page,

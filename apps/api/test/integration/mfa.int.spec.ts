@@ -13,7 +13,6 @@ import {
 } from '../test-app';
 
 const codeOf = (body: unknown): string => (body as { code: string }).code;
-/** Код наступного 30-секундного кроку: поточний уже використано під час enable. */
 const nextCode = (secret: string, steps = 1): string => totp(secret, Date.now() + steps * 30_000);
 
 describe('MFA and step-up (integration)', () => {
@@ -112,7 +111,6 @@ describe('MFA and step-up (integration)', () => {
 
     it('can be disabled with a valid code when no role requires it', async () => {
       await post(session, '/auth/mfa/disable', { code: nextCode(secret, -1) }).expect(400);
-      // Поточний і наступний кроки вже використані вище; скидаємо лічильник, щоб узяти свіжий код.
       await ctx.db.prisma.userMfa.updateMany({ data: { lastUsedStep: null } });
       await post(session, '/auth/mfa/disable', { code: totp(secret, Date.now()) }).expect(204);
       expect((await status(session)).enabled).toBe(false);

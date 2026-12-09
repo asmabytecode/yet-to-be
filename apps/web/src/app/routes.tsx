@@ -6,13 +6,11 @@ import { Spinner } from '../shared/ui/card';
 import { GuestRoute, ProtectedRoute } from './guards';
 import { HomeRedirect } from './home-redirect';
 
-/** Показується, поки підвантажується перша lazy-сторінка. */
 function Loading() {
   const { t } = useTranslation();
   return <Spinner label={t('app.loading')} />;
 }
 
-/** Новий екран відкривається згори, а «Назад» повертає на те саме місце. */
 function Root() {
   return (
     <>
@@ -22,7 +20,6 @@ function Root() {
   );
 }
 
-/** Сторінки підвантажуються ліниво: на старті в бандл потрапляє лише каркас. */
 export const routes: RouteObject[] = [
   {
     element: <Root />,
@@ -89,12 +86,10 @@ export const routes: RouteObject[] = [
             ],
           },
           { path: '/', element: <HomeRedirect /> },
-          // «Моє» гість бачить порожнім: за макетом вхід тут не потрібен.
           {
             path: '/my',
             lazy: async () => ({ Component: (await import('../pages/my-page')).MyPage }),
           },
-          // Гість бачить тут запрошення увійти (екран із прототипу).
           {
             path: '/profile',
             lazy: async () => ({ Component: (await import('../pages/profile-page')).ProfilePage }),
@@ -107,7 +102,6 @@ export const routes: RouteObject[] = [
             path: '/ideas/:id',
             lazy: async () => ({ Component: (await import('../pages/idea-page')).IdeaPage }),
           },
-          // Події відкриті й для гостей; записатися можна лише після входу.
           {
             path: '/events',
             lazy: async () => ({ Component: (await import('../pages/events-page')).EventsPage }),

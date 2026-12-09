@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../../shared/ui/icons';
 import { IdeaCover } from './cover';
 
-/** Рядок ідеї в списках «Моє» й «Профіль»; `accent` — кольоровий рядок знизу. */
 export function IdeaRow({
   idea,
   to,

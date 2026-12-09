@@ -24,7 +24,6 @@ export const USER: UserDto = {
   createdAt: '2026-01-01T00:00:00.000Z',
 };
 
-/** Сесія: користувач або гість; `roles` — ролі адмінки (порожньо — звичайний користувач). */
 export function mockSession(user: UserDto | null, roles: string[] = []): void {
   server.use(
     http.get(`*${API}/auth/session`, () =>
@@ -32,7 +31,6 @@ export function mockSession(user: UserDto | null, roles: string[] = []): void {
         ? HttpResponse.json({ user, access: { roles, permissions: [], isOwner: false } })
         : HttpResponse.json({ code: 'UNAUTHORIZED', message: 'x' }, { status: 401 }),
     ),
-    // Для гостя refresh теж не проходить
     http.post(`*${API}/auth/refresh`, () =>
       HttpResponse.json({ code: 'UNAUTHORIZED', message: 'x' }, { status: 401 }),
     ),

@@ -6,15 +6,10 @@ interface DialogProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
-  /** Кнопки внизу; якщо не задано — лише «Закрити». */
   actions?: ReactNode;
   closeLabel?: string;
 }
 
-/**
- * Модальне вікно без бібліотек: role=dialog + aria-modal, фокус переходить усередину,
- * Esc закриває, після закриття фокус повертається туди, де був. Без inline-стилів (CSP).
- */
 export function Dialog({
   open,
   title,
@@ -25,8 +20,6 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
-  // Останній onClose у ref: інакше inline-функція батька перезапускала б ефект на кожен рендер
-  // і фокус стрибав би з поля, у яке користувач саме друкує.
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
@@ -84,13 +77,11 @@ interface ConfirmDialogProps {
   cancelLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
-  /** Для руйнівних дій: користувач має ввести це слово, щоб підтвердити. */
   typeToConfirm?: string | undefined;
   typeToConfirmLabel?: string;
   pending?: boolean;
 }
 
-/** Підтвердження дії. Руйнівні дії вимагають ввести назву — випадковий клік нічого не зламає. */
 export function ConfirmDialog({
   open,
   title,

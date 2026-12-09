@@ -2,10 +2,6 @@ import { z } from 'zod';
 import { emailSchema } from './auth';
 import { keySchema, safeText } from './text';
 
-/**
- * Каталог прав — ЄДИНЕ джерело. Ролі в БД можуть містити лише ключі з цього списку.
- * Нове право додається тут і в матрицю тестів, а owner отримує його автоматично.
- */
 export const PERMISSIONS = [
   'events:read',
   'events:write',
@@ -36,7 +32,6 @@ export function isPermission(value: string): value is Permission {
   return (PERMISSIONS as readonly string[]).includes(value);
 }
 
-/** Системні ролі: створюються міграцією, owner не призначається через API. */
 export const SYSTEM_ROLE_KEYS = { OWNER: 'owner', ADMIN: 'admin' } as const;
 
 const permissionListSchema = z
@@ -65,7 +60,6 @@ export const updateRoleSchema = z
   .refine((value) => Object.keys(value).length > 0, 'At least one field is required');
 export type UpdateRoleInput = z.infer<typeof updateRoleSchema>;
 
-/** Видати роль існуючому користувачу за email (запрошень немає: користувач реєструється сам). */
 export const grantRoleSchema = z.strictObject({
   email: emailSchema,
   roleId: z.uuid(),
@@ -92,7 +86,6 @@ export const memberDtoSchema = z.object({
 });
 export type MemberDto = z.infer<typeof memberDtoSchema>;
 
-/** Права поточного користувача — для UI (сховати недоступне). Сервер перевіряє сам. */
 export const accessDtoSchema = z.object({
   roles: z.array(z.string()),
   permissions: z.array(permissionSchema),

@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { collectSecretValues, findProblems, parseDotenv } from './check-dist-secrets.mjs';
 
-// Збираємо "секрет" з частин, щоб секрет-сканери не реагували на сам тест.
 const FAKE_GOOGLE_SECRET = ['GOCSP', 'X-', 'abcdefghijklmnop'].join('');
 const REAL_SECRET = 'a-long-random-secret-value-1234567890';
 

@@ -148,6 +148,10 @@ jobs:
           fail_action: true
           artifact_name: zap-baseline
 
+      - name: Migration logs on failure
+        if: failure()
+        run: docker compose logs --no-color migrate
+
       - name: Stop stack
         if: always()
         run: docker compose down -v

@@ -4,7 +4,6 @@ import { DomainEventBus } from './domain-events';
 import { JobQueue } from './job-queue';
 import { MediaUsageRegistry } from './media-usage';
 
-/** Інфраструктура, спільна для всіх модулів: шина подій, черга задач, годинник. */
 @Global()
 @Module({
   providers: [

@@ -3,7 +3,6 @@ import { ERROR_CODES } from '@yet-to-be/shared';
 import type { z } from 'zod';
 import { AppException } from './app-exception';
 
-/** Валідація тіла через Zod. У відповідь потрапляють лише шляхи й коди, без значень. */
 export class ZodValidationPipe<T extends z.ZodType> implements PipeTransform<unknown, z.output<T>> {
   constructor(private readonly schema: T) {}
 

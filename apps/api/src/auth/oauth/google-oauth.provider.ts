@@ -18,7 +18,6 @@ const REQUEST_TIMEOUT_MS = 10_000;
 
 export const GOOGLE_PROVIDER_OPTIONS = Symbol('GOOGLE_PROVIDER_OPTIONS');
 
-/** Для тестів: підміна мережі та ключів підпису. */
 export interface GoogleProviderOptions {
   fetch?: typeof fetch;
   jwks?: JWTVerifyGetKey;
@@ -36,10 +35,6 @@ function safeEqual(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-/**
- * Google OpenID Connect: Authorization Code + PKCE (S256), state і nonce.
- * Client Secret використовується лише тут, на бекенді.
- */
 @Injectable()
 export class GoogleOAuthProvider implements OAuthProvider {
   readonly name = 'google';

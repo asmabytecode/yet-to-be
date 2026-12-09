@@ -1,4 +1,3 @@
-/** Оновлює кеш спільноти одразу після тапу «Хочу відвідати», не чекаючи сервера. */
 export function withInterest(data: unknown, ideaId: string, wanted: boolean): unknown {
   if (Array.isArray(data)) return data.map((item) => withInterest(item, ideaId, wanted));
   if (typeof data !== 'object' || data === null) return data;

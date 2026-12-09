@@ -9,7 +9,6 @@ export interface TestUser {
   password: string;
 }
 
-/** Фабрика тестового користувача: унікальні дані на кожен тест, нічого реального. */
 export function buildUser(overrides: Partial<TestUser> = {}): TestUser {
   const id = randomUUID().slice(0, 8);
   return {
@@ -20,7 +19,6 @@ export function buildUser(overrides: Partial<TestUser> = {}): TestUser {
   };
 }
 
-/** Імена cookies залежать від протоколу: через https — з префіксами __Host-/__Secure-. */
 export function cookieNames(baseURL: string | undefined) {
   const secure = (baseURL ?? '').startsWith('https://');
   return secure
@@ -34,10 +32,6 @@ async function csrfToken(request: APIRequestContext): Promise<string> {
   return ((await res.json()) as { csrfToken: string }).csrfToken;
 }
 
-/**
- * createLoggedInAgent: реєструє користувача через API. `page.request` ділить cookies
- * з браузерним контекстом, тож після виклику сторінка вже авторизована.
- */
 export async function registerViaApi(page: Page, user: TestUser = buildUser()): Promise<TestUser> {
   const token = await csrfToken(page.request);
   const res = await page.request.post(`${API}/auth/register`, {
@@ -48,7 +42,6 @@ export async function registerViaApi(page: Page, user: TestUser = buildUser()): 
   return user;
 }
 
-/** Вхід через API в іншому контексті (другий «браузер» того самого користувача). */
 export async function loginViaApi(page: Page, user: TestUser): Promise<void> {
   const token = await csrfToken(page.request);
   const res = await page.request.post(`${API}/auth/login`, {
@@ -58,7 +51,6 @@ export async function loginViaApi(page: Page, user: TestUser): Promise<void> {
   expect(res.status(), await res.text()).toBe(200);
 }
 
-/** Заповнює й надсилає форму входу, чекаючи на відповідь API. */
 export async function submitLogin(page: Page, email: string, password: string): Promise<number> {
   await page.getByLabel(/Електронна пошта/).fill(email);
   await page.getByLabel(/Пароль/).fill(password);

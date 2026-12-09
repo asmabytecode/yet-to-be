@@ -94,7 +94,6 @@ describe('події', () => {
     const { user } = renderAdmin('/events/new');
 
     await user.type(await screen.findByLabelText('Назва'), 'Kyiv meetup');
-    // datetime-local у jsdom не набирається посимвольно — задаємо значення цілком.
     fireEvent.change(screen.getByLabelText('Початок'), { target: { value: '2030-05-01T18:00' } });
     fireEvent.change(screen.getByLabelText('Завершення'), {
       target: { value: '2030-05-01T21:00' },

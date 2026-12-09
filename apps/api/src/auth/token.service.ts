@@ -8,7 +8,6 @@ export interface AccessClaims {
   sessionId: string;
 }
 
-/** Короткоживучі access-токени JWT (лише HS256; алгоритм зафіксований при перевірці). */
 @Injectable()
 export class TokenService {
   private readonly secret: string;
@@ -37,7 +36,6 @@ export class TokenService {
     });
   }
 
-  /** Повертає claims або null для будь-якого невалідного/простроченого токена. */
   verifyAccess(token: string): AccessClaims | null {
     try {
       const payload = jwt.verify(token, this.secret, {

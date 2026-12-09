@@ -25,7 +25,6 @@ export interface MemberRecord {
   roles: { role: { id: string; key: string; name: string } }[];
 }
 
-/** Доступ до таблиць ролей. Політики й аудит — у IamService, не тут. */
 @Injectable()
 export class RolesRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -70,7 +69,6 @@ export class RolesRepository {
     }
   }
 
-  /** Оновлення ролі; набір прав замінюється повністю в тій самій транзакції. */
   updateRole(
     id: string,
     data: RoleData,
@@ -91,7 +89,6 @@ export class RolesRepository {
     await this.prisma.role.delete({ where: { id } });
   }
 
-  /** Ідемпотентно: повторна видача не створює дубля й повертає false. */
   async assign(userId: string, roleId: string, grantedById: string | null): Promise<boolean> {
     try {
       await this.prisma.userRole.create({ data: { userId, roleId, grantedById } });
@@ -115,7 +112,6 @@ export class RolesRepository {
     return row?.userId ?? null;
   }
 
-  /** Користувачі, що мають хоча б одну роль (команда адмінки). */
   listMembers(args: {
     take: number;
     cursor?: { id: string };

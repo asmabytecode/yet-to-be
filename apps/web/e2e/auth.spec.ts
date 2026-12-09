@@ -43,7 +43,6 @@ test.describe('автентифікація', () => {
       await expect(alert).toHaveText('Невірний email або пароль.');
     }
 
-    // Акаунт заблоковано: навіть правильний пароль не пускає.
     expect(await submitLogin(page, user.email, user.password)).toBe(423);
     await expect(alert).toHaveText('Забагато невдалих спроб. Акаунт тимчасово заблоковано.');
     await expect(page).toHaveURL(/\/login$/);

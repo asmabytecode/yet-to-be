@@ -6,10 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { adminApi, keys } from '../../api/admin-api';
 import { errorMessage } from '../../shared-errors';
 
-/**
- * Увімкнення TOTP: ключ (вручну або otpauth-посилання) → код → резервні коди показуються ОДИН
- * раз. QR-код не генеруємо, щоб не тягнути бібліотеку в адмінку.
- */
 export function MfaSetup({ onDone }: { onDone?: () => void }) {
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -72,7 +68,6 @@ export function MfaSetup({ onDone }: { onDone?: () => void }) {
             enable.mutate();
           }}
         >
-          {/* QR малюється локально як SVG (без запитів назовні й без inline-стилів — CSP не страждає). */}
           <div className="flex justify-center">
             <QRCodeSVG
               value={setup.data.otpauthUri}

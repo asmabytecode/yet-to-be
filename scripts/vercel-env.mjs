@@ -1,6 +1,3 @@
-// Створює .env.vercel із новими секретами для production (наявний файл не чіпає).
-// Порожні рядки заповніть самі, потім перенесіть усе у Vercel → Settings → Environment Variables.
-//   node scripts/vercel-env.mjs
 import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -41,7 +38,6 @@ VAPID_PRIVATE_KEY=x
 `;
 
 export function vercelEnv() {
-  // Ключ сховища R2 видає Cloudflare, тому його, на відміну від локального, не вигадуємо.
   return generateEnvContent(TEMPLATE)
     .replace(/^S3_SECRET_ACCESS_KEY=.*$/m, 'S3_SECRET_ACCESS_KEY=')
     .replace(/^CRON_SECRET=$/m, `CRON_SECRET=${randomBytes(32).toString('hex')}`);
@@ -50,7 +46,6 @@ export function vercelEnv() {
 const isMain = process.argv[1]?.endsWith('vercel-env.mjs');
 if (isMain) {
   const target = resolve(dirname(fileURLToPath(import.meta.url)), '../.env.vercel');
-  // 'wx': не перезаписати вже створені секрети.
   writeFileSync(target, vercelEnv(), { flag: 'wx', mode: 0o600 });
   console.log(`Created ${target}`);
 }

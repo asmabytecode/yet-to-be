@@ -124,7 +124,6 @@ describe('admin: users, blocking and audit log (integration)', () => {
         204,
       );
 
-      // Наявний access-токен більше не працює, refresh теж.
       await victim.agent.get(`${API}/auth/session`).expect(401);
       await post(victim, '/auth/refresh').expect(401);
 
@@ -139,7 +138,6 @@ describe('admin: users, blocking and audit log (integration)', () => {
         .body as AdminUserDetailDto;
       expect(detail).toMatchObject({ status: 'blocked', blockReason: 'Spam in comments' });
 
-      // Ідемпотентно: повторне блокування нічого не змінює.
       await post(admin, `/admin/users/${victim.id}/block`, {
         reason: 'Another reason here',
       }).expect(204);

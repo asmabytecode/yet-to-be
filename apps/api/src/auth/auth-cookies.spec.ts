@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { createTestConfig } from '../../test/config';
 import { AuthCookies } from './auth-cookies';
 
-/** Окремі mock-функції, щоб не звертатися до методів Response без контексту (unbound-method). */
 function fakeResponse() {
   const cookie = vi.fn();
   const clearCookie = vi.fn();

@@ -2,10 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from './env.schema';
 
-/**
- * Типізований доступ до конфігурації. Єдине місце, звідки решта коду читає налаштування —
- * `process.env` напряму не використовується.
- */
 @Injectable()
 export class AppConfigService {
   constructor(@Inject(ConfigService) private readonly config: ConfigService<Env, true>) {}
@@ -14,7 +10,6 @@ export class AppConfigService {
     return this.config.get('NODE_ENV', { infer: true }) === 'production';
   }
 
-  /** Vercel Functions: код живе лише під час запиту, копій багато. */
   get serverless(): boolean {
     return this.config.get('VERCEL', { infer: true }) === '1';
   }
@@ -34,7 +29,6 @@ export class AppConfigService {
     };
   }
 
-  /** Cookies з атрибутом Secure (і префіксами __Host-/__Secure-) — лише коли застосунок відкрито по https. */
   get secureCookies(): boolean {
     return new URL(this.config.get('APP_URL', { infer: true })).protocol === 'https:';
   }
@@ -75,13 +69,11 @@ export class AppConfigService {
     };
   }
 
-  /** null — push вимкнено. */
   get push() {
     const publicKey = this.config.get('VAPID_PUBLIC_KEY', { infer: true });
     const privateKey = this.config.get('VAPID_PRIVATE_KEY', { infer: true });
     if (publicKey === undefined || privateKey === undefined) return null;
     const appUrl = this.config.get('APP_URL', { infer: true });
-    // Підпис вимагає https: або mailto: — локально по http підставляємо адресу-заглушку.
     const subject = appUrl.startsWith('https:') ? appUrl : 'mailto:push@localhost.invalid';
     return { publicKey, privateKey, subject };
   }

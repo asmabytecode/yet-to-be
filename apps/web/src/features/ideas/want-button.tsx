@@ -12,7 +12,6 @@ import { COMMUNITY_KEY, useCommunityState, useRefreshCommunity } from '../commun
 import { LoginSheet } from './login-sheet';
 import { withInterest } from './optimistic';
 
-/** «Хочу відвідати»; гостю показує шторку «Увійди». */
 export function WantButton({ ideaId, className }: { ideaId: string; className?: string }) {
   const { t } = useTranslation();
   const { data: user } = useSession();
@@ -35,7 +34,6 @@ export function WantButton({ ideaId, className }: { ideaId: string; className?: 
       toast.success(t(wanted ? 'ideas.wantToast' : 'ideas.unwantToast'));
     },
     onError: (error, _wanted, context) => {
-      // Відкат: сервер відмовив, тож повертаємо попередні числа.
       for (const [key, data] of context?.previous ?? []) client.setQueryData(key, data);
       toast.error(errorMessage(error));
     },

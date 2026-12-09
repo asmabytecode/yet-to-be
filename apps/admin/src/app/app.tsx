@@ -18,10 +18,6 @@ export function createQueryClient(): QueryClient {
   });
 }
 
-/**
- * Корінь адмінки. Сесія спільна з сайтом (cookie на тому ж домені): якщо вона закінчилась —
- * чистимо кеш і показуємо екран входу (AdminGate), сам вхід — на сайті.
- */
 export function AdminProviders({
   client,
   router,

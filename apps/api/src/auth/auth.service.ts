@@ -27,7 +27,6 @@ export interface AuthResult {
   tokens: SessionTokens;
 }
 
-/** Тривалість блокування: 15 хв, далі ×2 за кожні наступні 5 невдалих спроб, максимум 24 год. */
 export function lockDurationMs(failedLogins: number): number {
   const level = Math.max(1, Math.floor(failedLogins / MAX_FAILED_LOGINS));
   return Math.min(BASE_LOCK_MS * 2 ** (level - 1), MAX_LOCK_MS);
@@ -86,7 +85,6 @@ export class AuthService {
     const user = await this.users.findByEmailBlindIndex(this.hashing.blindIndex(input.email));
 
     if (user === null || user.passwordHash === null) {
-      // Такий самий час відповіді, як для існуючого користувача.
       await this.passwords.verifyAgainstDummy(input.password);
       await this.record(AUDIT.LOGIN_FAILED, null, ctx);
       throw this.invalidCredentials();
@@ -103,8 +101,6 @@ export class AuthService {
       throw this.invalidCredentials();
     }
 
-    // Блокування адміністратором перевіряється ЛИШЕ після правильного пароля:
-    // інакше відповідь розкривала б, що акаунт існує.
     await this.assertNotBlocked(user, ctx);
 
     if (user.failedLogins > 0 || user.lockedUntil !== null) {
@@ -118,7 +114,6 @@ export class AuthService {
     return this.startSession(user, ctx, now);
   }
 
-  /** Ротація refresh-токена. Повторне використання старого токена відкликає весь ланцюжок. */
   async refresh(rawToken: string, ctx: ClientContext, now = new Date()): Promise<AuthResult> {
     const current = await this.sessions.findByTokenHash(this.hashing.sha256(rawToken));
     if (current === null) throw this.sessionExpired();
@@ -150,7 +145,6 @@ export class AuthService {
     return this.buildResult(user, session, refreshToken);
   }
 
-  /** Вихід за refresh-токеном (працює, навіть якщо access уже прострочений). */
   async logout(
     rawRefreshToken: string | undefined,
     ctx: ClientContext,
@@ -181,7 +175,6 @@ export class AuthService {
     if (shouldLock) await this.record(AUDIT.LOCKED, user.id, ctx, { failures });
   }
 
-  /** Нова сесія для користувача, що вже пройшов перевірку (пароль або Google). */
   async startSession(user: User, ctx: ClientContext, now = new Date()): Promise<AuthResult> {
     await this.assertNotBlocked(user, ctx);
     const { refreshToken, session: sessionInput } = this.prepareSession(ctx, now);
@@ -190,7 +183,6 @@ export class AuthService {
     return this.buildResult(user, session, refreshToken);
   }
 
-  /** Готує дані першої сесії нового ланцюжка ротацій і відкритий refresh-токен. */
   prepareSession(
     ctx: ClientContext,
     now: Date,
@@ -240,7 +232,6 @@ export class AuthService {
     });
   }
 
-  /** Заблокований адміністратором користувач не отримує нових сесій (пароль і Google). */
   private async assertNotBlocked(user: User, ctx: ClientContext): Promise<void> {
     if (user.status !== 'blocked') return;
     await this.record(AUDIT.LOGIN_BLOCKED, user.id, ctx);

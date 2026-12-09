@@ -20,7 +20,6 @@ import { readSingleFile, UploadError } from './multipart';
 
 const idSchema = z.uuid();
 const UPLOAD_LIMIT = { default: { limit: 30, ttl: 60_000 } };
-/** Запас на заголовки multipart поверх розміру файлу. */
 const MULTIPART_OVERHEAD = 64 * 1024;
 
 @AdminController('media')
@@ -30,7 +29,6 @@ export class AdminMediaController {
     @Inject(AppConfigService) private readonly config: AppConfigService,
   ) {}
 
-  /** multipart/form-data з одним полем `file`. Відповідь — 201 зі статусом processing. */
   @Post()
   @RequirePermission('media:write')
   @Throttle(UPLOAD_LIMIT)
@@ -51,7 +49,6 @@ export class AdminMediaController {
         throw new AppException(413, ERROR_CODES.PAYLOAD_TOO_LARGE, 'File is too large');
       }
       const kind = error instanceof UploadError ? error.kind : 'malformed';
-      // Тип відмови (no_file/malformed) без подробиць запиту — щоб клієнт знав, що виправити.
       throw new AppException(
         400,
         ERROR_CODES.VALIDATION_FAILED,

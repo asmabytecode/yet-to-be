@@ -297,7 +297,6 @@ describe('admin events API (integration)', () => {
         title: 'Обкладинка',
         coverAssetId: uploaded.id,
       });
-      // Залежно від швидкості обробки файл може бути ще не готовий.
       if (early.status === 409) expect(codeOf(early.body)).toBe(ERROR_CODES.MEDIA_NOT_READY);
       await ctx.app.get(JobQueue).drain();
 

@@ -5,12 +5,6 @@ import { config as loadEnv } from 'dotenv';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { resolveSqliteUrl, sqliteFilePath } from '../src/database/sqlite-url';
 
-/**
- * Dev-seed. Свідомо НЕ створює користувачів: для цього потрібне шифрування PII
- * та argon2id (Етап 4), а сідити відкриті email/паролі небезпечно.
- * Зараз скрипт лише перевіряє, що БД доступна, і пише службову подію в журнал аудиту.
- * Користувачів для розробки додамо після Етапу 4 через ті самі сервіси.
- */
 async function main(): Promise<void> {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Refusing to seed: NODE_ENV=production.');
@@ -20,7 +14,7 @@ async function main(): Promise<void> {
   const url = resolveSqliteUrl(process.env.DATABASE_URL ?? 'file:./data/yettobe.db', process.cwd());
   const file = sqliteFilePath(url);
   if (file !== null) {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- шлях з конфігурації
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     mkdirSync(path.dirname(file), { recursive: true });
   }
 

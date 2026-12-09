@@ -47,11 +47,6 @@ function toListDto(row: UserListRecord): AdminUserDto {
 
 const notFound = () => new AppException(404, ERROR_CODES.NOT_FOUND, 'User not found');
 
-/**
- * Керування користувачами з адмінки: пошук, картка, блокування. Правила:
- *  - себе й owner'а заблокувати не можна;
- *  - користувача з ролями блокує лише той, хто має всі його права, і лише після step-up.
- */
 @Injectable()
 export class UserAdminService {
   constructor(
@@ -122,7 +117,6 @@ export class UserAdminService {
             actorId: actor.access.userId,
             action: ADMIN_AUDIT.USER_BLOCK,
             target: { type: 'user', id: userId },
-            // Причину пише адмін; маскування PII спрацює і тут.
             metadata: { reason },
             ip: actor.ip,
           },
@@ -163,7 +157,6 @@ export class UserAdminService {
     }
     if (target.roleKeys.length === 0) return;
 
-    // Член команди адмінки: потрібні всі його права і свіже повторне підтвердження.
     if (!covers(actor.access, target.permissions)) {
       throw new AppException(403, ERROR_CODES.IAM_ESCALATION, 'Target has permissions you lack');
     }

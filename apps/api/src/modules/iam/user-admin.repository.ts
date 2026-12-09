@@ -23,7 +23,6 @@ const listSelect = {
 export type UserListRecord = Prisma.UserGetPayload<{ select: typeof listSelect }>;
 type Tx = Prisma.TransactionClient;
 
-/** Запити адмінки до користувачів. Блокування — разом із відкликанням сесій в одній транзакції. */
 @Injectable()
 export class UserAdminRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -66,10 +65,6 @@ export class UserAdminRepository {
     return row?.enabledAt != null;
   }
 
-  /**
-   * Блокує (якщо ще активний) і відкликає всі сесії. `onChanged` виконується в тій самій
-   * транзакції — туди передається запис журналу. Повертає false, якщо вже заблоковано.
-   */
   block(
     userId: string,
     change: { actorId: string; reason: string; now: Date },

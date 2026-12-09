@@ -104,7 +104,6 @@ export class IdeasController {
     return this.ideas.create(user.id, input);
   }
 
-  /** Фото обкладинки: той самий конвеєр, що й в адмінці (тип, антивірус, перекодування). */
   @Post('cover')
   @Throttle(UPLOAD_LIMIT)
   async cover(@CurrentUser() user: AuthUser, @Req() req: Request): Promise<MediaAssetDto> {
@@ -224,7 +223,6 @@ export class CommunityController {
   }
 }
 
-/** Особисті дані спільноти: userId лише із сесії (правило 15). */
 @Controller('users/me')
 export class MyCommunityController {
   constructor(

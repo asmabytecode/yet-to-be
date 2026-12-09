@@ -1,14 +1,9 @@
-// Перевіряє межі модулів API: код поза modules/<name>/ може імпортувати модуль лише
-// через його публічний вхід (modules/<name> або modules/<name>/index). Так внутрішні
-// репозиторії й сервіси одного модуля не стають залежністю іншого.
-//   node scripts/check-boundaries.mjs <srcDir>
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const IMPORT_RE =
   /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|import\s*['"]([^'"]+)['"]/g;
 
-/** Специфікатори відносних імпортів у файлі. */
 export function importsOf(source) {
   const result = [];
   for (const match of source.matchAll(IMPORT_RE)) {
@@ -18,16 +13,11 @@ export function importsOf(source) {
   return result;
 }
 
-/** Назва модуля, якому належить шлях (відносно src), або null. */
 function moduleOf(relPath) {
   const parts = relPath.split(/[\\/]/);
   return parts[0] === 'modules' && parts.length >= 2 ? parts[1] : null;
 }
 
-/**
- * @param {{ path: string, source: string }[]} files шляхи відносно src
- * @returns {string[]} опис порушень
- */
 export function findViolations(files) {
   const violations = [];
   for (const file of files) {
@@ -48,8 +38,6 @@ export function findViolations(files) {
 }
 
 function collect(dir, root, out) {
-  // Тип запису береться з самого readdir (без окремого stat): немає перевірки, яку файл міг би
-  // «обігнати» між stat і читанням.
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const { name } = entry;
     if (name === 'generated' || name === 'node_modules') continue;

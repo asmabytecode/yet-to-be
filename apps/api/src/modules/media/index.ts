@@ -1,4 +1,3 @@
-// Публічний API модуля media.
 export { EICAR } from './malware-scanner';
 export { MediaModule } from './media.module';
 export { MediaService } from './media.service';

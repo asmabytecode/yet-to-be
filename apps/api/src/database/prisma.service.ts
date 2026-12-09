@@ -13,7 +13,6 @@ import { AppConfigService } from '../config/app-config.service';
 import { PrismaClient } from '../generated/prisma/client';
 import { resolveSqliteUrl, sqliteFilePath } from './sqlite-url';
 
-/** Єдина точка доступу до БД. Налаштовує SQLite (WAL, foreign keys, busy timeout). */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
@@ -33,11 +32,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   private static createFileAdapter(rawUrl: string): PrismaBetterSqlite3 {
-    // Відносні шляхи рахуються від робочої директорії API (apps/api).
     const url = resolveSqliteUrl(rawUrl, process.cwd());
     const file = sqliteFilePath(url);
     if (file !== null) {
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- шлях з конфігурації, не з вводу користувача
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
       mkdirSync(dirname(file), { recursive: true });
     }
     return new PrismaBetterSqlite3({ url });
@@ -45,12 +43,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleInit(): Promise<void> {
     await this.$connect();
-    // Turso сам керує журналом і блокуваннями; PRAGMA нижче — лише для локального файлу.
     if (this.remote) {
       this.logger.log('Turso connected');
       return;
     }
-    // PRAGMA-и повертають рядки, тому використовуємо $queryRaw, а не $executeRaw.
     await this.$queryRaw`PRAGMA journal_mode = WAL`;
     await this.$queryRaw`PRAGMA foreign_keys = ON`;
     await this.$queryRaw`PRAGMA busy_timeout = 5000`;

@@ -25,7 +25,6 @@ const ToastContext = createContext<ToastApi | null>(null);
 const DEFAULT_TTL_MS = 5000;
 let nextId = 1;
 
-/** Прості тости без бібліотек і inline-стилів (сумісно зі строгим CSP). Живий регіон оголошується читачами екрана. */
 export function ToastProvider({
   children,
   successMs = DEFAULT_TTL_MS,

@@ -86,7 +86,6 @@ export function toEventDto(event: Event): AdminEventDto {
   };
 }
 
-/** Медіа, на які посилаються поля й блоки події: усі мають бути готові (ready). */
 function referencedMedia(
   coverAssetId: string | null | undefined,
   blocks: readonly EventBlockInput[],
@@ -101,7 +100,6 @@ function referencedMedia(
   return [...ids];
 }
 
-/** Що бракує для публікації (порожньо — можна публікувати). */
 export function missingForPublish(event: Event, now: Date): string[] {
   const missing: string[] = [];
   if ((event.summary ?? '').trim() === '') missing.push('summary');
@@ -127,7 +125,6 @@ export class EventsService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    // Файл, на який посилається подія, не видалиться (модуль медіа не знає про події).
     this.mediaUsage.register((assetId) => this.repository.usesAsset(assetId));
   }
 
@@ -202,7 +199,6 @@ export class EventsService implements OnModuleInit {
         { path: 'endsAt', code: 'custom' },
       ]);
     }
-    // Місткість не можна зменшити нижче вже записаних (інакше «мінус місця»).
     if (typeof input.capacity === 'number' && input.capacity < current.registeredCount) {
       throw new AppException(400, ERROR_CODES.VALIDATION_FAILED, 'Validation failed', [
         { path: 'capacity', code: 'too_small' },
@@ -211,7 +207,6 @@ export class EventsService implements OnModuleInit {
     if (input.coverAssetId !== undefined)
       await this.assertMediaReady(referencedMedia(input.coverAssetId, []));
 
-    // Кожне поле перелічено явно: ключі запису ніколи не беруться з вхідних даних.
     const data: EventWrite = { updatedById: actor.userId };
     if (input.title !== undefined) data.title = input.title;
     if (input.summary !== undefined) data.summary = input.summary;
@@ -234,7 +229,6 @@ export class EventsService implements OnModuleInit {
 
     const updated = await this.repository.updateVersioned(id, version, data);
     if (updated === null) throw conflict();
-    // Опублікована подія має лишатися повною після редагування.
     if (updated.status === 'published' && missingForPublish(updated, this.clock.now()).length > 0) {
       this.logger.warn(`Published event ${id} became incomplete after an edit`);
     }
@@ -352,7 +346,6 @@ export class EventsService implements OnModuleInit {
     return this.get(copy.id);
   }
 
-  /** М'яке видалення. Опубліковану подію спершу треба зняти з публікації або скасувати. */
   async delete(actor: EventActor, id: string): Promise<void> {
     const current = await this.repository.find(id);
     if (current === null) throw notFound();
@@ -367,7 +360,6 @@ export class EventsService implements OnModuleInit {
     await this.record(actor, ADMIN_AUDIT.EVENT_DELETE, id, { status: current.status });
   }
 
-  /** Подія з ідеї спільноти: одразу опублікована, автор ідеї — її автор. */
   async createFromIdea(input: {
     id: string;
     authorId: string;
@@ -397,7 +389,6 @@ export class EventsService implements OnModuleInit {
     }));
   }
 
-  /** «4 грудня о 20:00, Львів» — у поясі події, для тексту сповіщень. */
   async describeWhen(event: Event): Promise<string> {
     const date = new Intl.DateTimeFormat('uk-UA', {
       timeZone: event.timezone,
@@ -411,7 +402,6 @@ export class EventsService implements OnModuleInit {
     return city === undefined ? date : `${date}, ${city}`;
   }
 
-  /** Перенесення автором ідеї; права на ідею перевіряє той, хто викликає. */
   async rescheduleByAuthor(
     id: string,
     authorId: string,
@@ -486,7 +476,6 @@ export class EventsService implements OnModuleInit {
       try {
         return await this.repository.create(build(slug), blocks);
       } catch (error) {
-        // Паралельне створення з тим самим slug — пробуємо наступний.
         if (!(error instanceof UniqueConstraintError)) throw error;
       }
     }
@@ -497,7 +486,6 @@ export class EventsService implements OnModuleInit {
     for (const id of ids) await this.media.assertReady(id);
   }
 
-  /** Блоки з БД валідуються ще раз: зламані дані не доходять до клієнта. */
   parseBlocks(rows: readonly EventBlock[]): AdminEventDetailDto['blocks'] {
     const blocks: AdminEventDetailDto['blocks'] = [];
     for (const row of rows) {

@@ -14,7 +14,6 @@ import { useRefreshCommunity } from '../community/hooks';
 import { EVENTS_KEY, eventKey } from '../events/api';
 import { fromKyiv, kyivInputs } from '../../shared/lib/kyiv-time';
 
-/** Нова подія — через два тижні о 19:00; перенесення — з поточних даних. */
 function initialForm(current: PublicEventDto | undefined) {
   if (current !== undefined) {
     return {
@@ -27,7 +26,6 @@ function initialForm(current: PublicEventDto | undefined) {
   return { date: kyivInputs(soon).date, time: '19:00', place: '', price: '' };
 }
 
-/** Екран 17 «Шторка — Призначити подію». Час — у поясі браузера. */
 export function ScheduleSheet({
   ideaId,
   interest,
@@ -36,7 +34,6 @@ export function ScheduleSheet({
 }: {
   ideaId: string;
   interest: number;
-  /** Є подія — шторка переносить її, а не створює. */
   current?: PublicEventDto;
   onClose: () => void;
 }) {

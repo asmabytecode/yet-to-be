@@ -22,7 +22,6 @@ export function parseResources(raw: string): Resource[] {
   }
 }
 
-/** Статус не зберігається: він випливає зі стану ідеї, тож не може «розійтися» з даними. */
 export function ideaStatus(idea: Pick<Idea, 'eventId' | 'resources' | 'covered'>): IdeaStatus {
   if (idea.eventId !== null) return 'scheduled';
   const needed = parseResources(idea.resources);
@@ -39,7 +38,6 @@ export interface IdeaContext {
   eventSlug: string | null;
 }
 
-/** Allowlist публічних полів: службові (authorId, hidden*, searchText) сюди не потрапляють. */
 export function toIdeaDto(idea: Idea, context: IdeaContext): IdeaDto {
   return {
     id: idea.id,

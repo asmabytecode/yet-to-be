@@ -81,7 +81,6 @@ describe('processImage', () => {
     );
     const png = await solid(32, 32).png().toBuffer();
     expect(await reasonOf(processImage(png.subarray(0, 40), 40_000_000))).toBe('invalid_image');
-    // Два РІЗНІ кадри: однакові libvips зливає в один, і анімації не виходить.
     const frames = await Promise.all(
       ['#ff0000', '#0000ff'].map((background) =>
         sharp({ create: { width: 8, height: 8, channels: 3, background } })

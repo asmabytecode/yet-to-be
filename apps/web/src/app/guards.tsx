@@ -8,7 +8,6 @@ interface FromState {
   from?: string;
 }
 
-/** Лише для авторизованих. Гостя відправляє на /login, запам'ятавши, куди він ішов. */
 export function ProtectedRoute() {
   const { t } = useTranslation();
   const session = useSession();
@@ -21,7 +20,6 @@ export function ProtectedRoute() {
   return <Outlet />;
 }
 
-/** Лише для гостей (/login, /register). Авторизованого — на головну або туди, куди він ішов. */
 export function GuestRoute() {
   const { t } = useTranslation();
   const session = useSession();
@@ -30,7 +28,6 @@ export function GuestRoute() {
   if (session.isPending) return <Spinner label={t('app.loading')} />;
   if (session.data !== null && session.data !== undefined) {
     const from = (location.state as FromState | null)?.from;
-    // Лише allowlist відносних шляхів: жодних open redirect.
     return <Navigate to={safeReturnTo(from)} replace />;
   }
   return <Outlet />;

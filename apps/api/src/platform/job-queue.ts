@@ -4,15 +4,9 @@ import { waitUntil } from '@vercel/functions';
 export type JobHandler = (payload: Record<string, string>) => Promise<void>;
 
 export interface JobOptions {
-  /** Скільки разів повторити після помилки. */
   retries?: number;
 }
 
-/**
- * Черга фонових задач. Зараз — у процесі API (без Redis): задача стартує після відповіді
- * клієнту і повторюється при збоях. Інтерфейс збігається з тим, що дасть BullMQ,
- * тож модулі не зміняться при переході.
- */
 @Injectable()
 export class JobQueue {
   private readonly logger = new Logger(JobQueue.name);
@@ -29,11 +23,9 @@ export class JobQueue {
     if (handler === undefined) throw new Error(`No handler for job "${name}"`);
     const run = this.run(name, handler, payload, options.retries ?? 2);
     this.pending.add(run);
-    // На Vercel функція засинає після відповіді: просимо дочекатися задачі. Деінде це нічого не робить.
     waitUntil(run.finally(() => this.pending.delete(run)));
   }
 
-  /** Дочекатися всіх поточних задач (тести, коректна зупинка). */
   async drain(): Promise<void> {
     while (this.pending.size > 0) {
       await Promise.allSettled([...this.pending]);
@@ -46,7 +38,6 @@ export class JobQueue {
     payload: Record<string, string>,
     retries: number,
   ): Promise<void> {
-    // Після поточного запиту: клієнт не чекає на обробку.
     await new Promise<void>((resolve) => setImmediate(resolve));
     for (let attempt = 0; ; attempt += 1) {
       try {
