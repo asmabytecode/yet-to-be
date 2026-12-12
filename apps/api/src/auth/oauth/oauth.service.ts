@@ -121,7 +121,22 @@ export class OAuthService {
     if (!profile.emailVerified) throw new OAuthError('Provider email is not verified');
 
     const existing = await this.users.findByEmailBlindIndex(this.hashing.blindIndex(profile.email));
-    if (existing !== null) throw new GoogleLinkRequired();
+    if (existing !== null) {
+      const googleHostsEmail =
+        profile.email.toLowerCase().endsWith('@gmail.com') || Boolean(profile.hostedDomain);
+      if (!existing.emailVerifiedAt || !googleHostsEmail || existing.status !== 'active') {
+        throw new GoogleLinkRequired();
+      }
+      const accepted = await this.accounts.linkFirstIdentity({
+        userId: existing.id,
+        provider: profile.provider,
+        providerAccountId: profile.subject,
+      });
+      if (!accepted) throw new GoogleLinkRequired();
+      await this.record(AUDIT.OAUTH_LINKED, existing.id, ctx, { provider: profile.provider });
+      await this.users.touchLastLogin(existing.id, now);
+      return this.auth.startSession(existing, ctx, now);
+    }
 
     const input = this.usersService.buildNewUser(
       profile.email,

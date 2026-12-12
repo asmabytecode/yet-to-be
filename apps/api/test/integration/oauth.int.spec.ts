@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppConfigService } from '../../src/config/app-config.service';
 import { FakeOAuthProvider } from '../fake-oauth-provider';
 import { API, cookieValue, createTestApp, signUp, type TestApp } from '../test-app';
 
@@ -103,6 +104,56 @@ describe('Google sign-in (e2e, mock provider)', () => {
       const user = await ctx.db.prisma.user.findUniqueOrThrow({ where: { id } });
       expect(user.emailVerifiedAt).toBeNull();
     });
+
+    it.each(['gmail.com', 'workspace.example'])(
+      'signs into the code-verified %s account on first Google login',
+      async (domain) => {
+        const email = `local-${provider.profile.subject}@${domain}`;
+        const delivery = vi
+          .spyOn(ctx.app.get(AppConfigService), 'emailDelivery', 'get')
+          .mockReturnValue({ provider: 'brevo', key: 'test', from: 'test@example.com' });
+        const mail = vi
+          .spyOn(globalThis, 'fetch')
+          .mockResolvedValue(new Response('{}', { status: 201 }));
+        try {
+          const { agent, csrf, res } = await signUp(ctx, email);
+          expect(res.status).toBe(428);
+          const payload = mail.mock.calls[0]?.[1]?.body;
+          if (typeof payload !== 'string') throw new Error('Expected email request');
+          const message = JSON.parse(payload) as { textContent: string };
+          const emailCode = message.textContent.match(/\b\d{6}\b/)?.[0];
+          expect(emailCode).toBeDefined();
+          const local = await agent
+            .post(`${API}/auth/register`)
+            .set('X-CSRF-Token', csrf)
+            .send({
+              email,
+              password: 'correct horse battery staple',
+              displayName: 'Ada',
+              emailCode,
+            })
+            .expect(201);
+          const id = (local.body as { user: { id: string } }).user.id;
+          provider.profile = {
+            ...provider.profile,
+            email: email.toUpperCase(),
+            ...(domain === 'gmail.com' ? {} : { hostedDomain: domain }),
+          };
+          const fresh = await startFlow();
+          expect((await callback(fresh.agent)).headers['location']).toBe(`${APP}/`);
+          const session = await fresh.agent.get(`${API}/auth/session`).expect(200);
+          expect((session.body as { user: { id: string } }).user.id).toBe(id);
+          provider.profile = { ...provider.profile, subject: 'different-' + id };
+          expect((await callback((await startFlow()).agent)).headers['location']).toBe(
+            `${APP}/login?error=google_link_required`,
+          );
+          expect(mail).toHaveBeenCalledTimes(1);
+        } finally {
+          mail.mockRestore();
+          delivery.mockRestore();
+        }
+      },
+    );
 
     it('links a matching Google identity after authenticated password confirmation', async () => {
       const local = await signUp(ctx, provider.profile.email);

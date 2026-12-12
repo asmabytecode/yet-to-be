@@ -97,6 +97,11 @@ describe('GoogleOAuthProvider', () => {
     expect(init.body.get('client_secret')).toBe(config.google.clientSecret);
   });
 
+  it('reads the Workspace domain from the verified ID token', async () => {
+    const { provider } = providerWith(() => sign({ ...goodClaims, hd: 'example.com' }));
+    expect((await provider.handleCallback('c', tx)).hostedDomain).toBe('example.com');
+  });
+
   it('treats email_verified "true" (string) as verified and anything else as not', async () => {
     const asString = providerWith(() => sign({ ...goodClaims, email_verified: 'true' }));
     expect((await asString.provider.handleCallback('c', tx)).emailVerified).toBe(true);

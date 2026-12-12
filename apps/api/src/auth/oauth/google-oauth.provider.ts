@@ -96,6 +96,9 @@ export class GoogleOAuthProvider implements OAuthProvider {
 
     return {
       provider: this.name,
+      ...(typeof payload['hd'] === 'string' && payload['hd']
+        ? { hostedDomain: payload['hd'] }
+        : {}),
       subject: sub,
       email,
       emailVerified: verified === true || verified === 'true',

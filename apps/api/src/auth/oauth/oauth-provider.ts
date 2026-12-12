@@ -11,6 +11,7 @@ export interface OAuthProfile {
   subject: string;
   email: string;
   emailVerified: boolean;
+  hostedDomain?: string;
   name: string | null;
 }
 

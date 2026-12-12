@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { OAuthAccount } from '../../generated/prisma/client';
 import { isUniqueViolation, UniqueConstraintError } from '../errors';
@@ -28,6 +29,19 @@ export class OAuthAccountsRepository {
       }
       throw error;
     }
+  }
+
+  async linkFirstIdentity(input: LinkOAuthAccountInput): Promise<boolean> {
+    const { userId, provider, providerAccountId } = input;
+    await this.prisma.$executeRaw`
+      INSERT INTO oauth_accounts (id, userId, provider, providerAccountId)
+      SELECT ${randomUUID()}, ${userId}, ${provider}, ${providerAccountId}
+      WHERE NOT EXISTS (
+        SELECT 1 FROM oauth_accounts WHERE userId = ${userId} AND provider = ${provider}
+      )
+      ON CONFLICT(provider, providerAccountId) DO NOTHING`;
+    const linked = await this.findByProviderAccount(provider, providerAccountId);
+    return linked?.userId === userId;
   }
 
   findByProviderAccount(provider: string, providerAccountId: string): Promise<OAuthAccount | null> {
