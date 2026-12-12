@@ -54,8 +54,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Build the applications
-        run: pnpm build && node scripts/vercel-build.mjs
+      - name: Build and verify the Vercel deployment
+        run: pnpm build:vercel
 
   e2e:
     name: E2E (Playwright × 3 browsers against docker compose)

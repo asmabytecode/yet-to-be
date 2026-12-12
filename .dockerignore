@@ -23,5 +23,7 @@ apps/api/data
 .vscode
 .idea
 .verify
+.vercel
+vercel-dist
 **/*.log
 **/.e2e-state

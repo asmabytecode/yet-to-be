@@ -3,7 +3,12 @@
 Веб-спільнота для молоді Львова: люди пропонують ідеї, збирають однодумців і ресурси, а з найкращих ідей
 виростають справжні події. Дизайн у стилі зіна — з клаптями паперу, стікерами та маскотами-квітками.
 
-**Живий сайт:** https://yet-to-be.vercel.app
+[Відкрити сайт](https://yet-to-be.vercel.app)
+
+[![CI](https://github.com/asmabytecode/yet-to-be/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/asmabytecode/yet-to-be/actions/workflows/ci.yml)
+[![Security](https://github.com/asmabytecode/yet-to-be/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/asmabytecode/yet-to-be/actions/workflows/security.yml)
+
+![Перший екран YET TO BE з маскотом та запрошенням знаходити ідеї у своєму місті](.github/images/onboarding.png)
 
 ## Що вміє
 
@@ -30,16 +35,16 @@
 
 ```mermaid
 flowchart LR
-  B[Браузер] --> N["Nginx<br/>сайт, адмінка, CSP"]
-  N -- "/api/*" --> A["NestJS API"]
-  N -- "/media/*" --> S[("S3: фото")]
-  A --> D[("SQLite / Turso")]
+  B[Браузер] --> V["Vercel · сайт і адмінка"]
+  V -- "/api/* і /media/*" --> A["NestJS · серверна функція"]
+  A --> D[("Turso · база даних")]
+  A --> S[("Cloudflare R2 · фото")]
   A -- "OIDC + PKCE" --> G[Google]
 ```
 
 - Сайт і API на одному origin, токени лише в httpOnly cookies, без CORS.
 - Email та ім'я зберігаються зашифрованими (AES-256-GCM), пошук іде через blind index.
-- Фото проходять карантин, перевірку на віруси й перекодування у webp.
+- На Vercel API перевіряє тип зображення, перекодовує його у WebP і видаляє оригінал із карантину. Docker-стек також підтримує перевірку через ClamAV.
 - Журнал дій адмінів має хеш-ланцюжок, тож зміни заднім числом видно.
 - API — модульний моноліт, межі модулів перевіряє лінтер.
 
@@ -56,7 +61,7 @@ infra         Nginx, конфіги Docker і CodeQL
 
 ## Запуск локально
 
-Потрібні Node.js 22.12+ та [gitleaks](https://github.com/gitleaks/gitleaks) для pre-commit.
+Для локального запуску потрібен Node.js 22.12 або новіший у гілці 22.x. Версію pnpm зафіксовано в `package.json`.
 
 ```bash
 corepack enable
@@ -73,5 +78,6 @@ pnpm dev                # сайт :5173, адмінка :5173/admin/, API :3000
 ## Деплой
 
 Продакшн працює на Vercel: сайт, адмінка та API в одному проєкті, база в Turso, фото в Cloudflare R2.
+Команда `pnpm build:vercel` збирає застосунки й перевіряє файли, з яких Vercel роздає сайт, адмінку та PWA.
 
 У Vercel виберіть корінь репозиторію та гілку `main` для production. Перелік змінних наведено в `.env.example`. Для бази потрібен доступ до Turso, для фото — до приватних бакетів Cloudflare R2. Готовність API перевіряється за `/api/v1/health/ready`.

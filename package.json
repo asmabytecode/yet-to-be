@@ -20,6 +20,7 @@
   "scripts": {
     "dev": "node scripts/check-ports.mjs && turbo run dev",
     "build": "turbo run build",
+    "build:vercel": "pnpm build && node scripts/vercel-build.mjs",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

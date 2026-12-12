@@ -6,3 +6,7 @@ pnpm-lock.yaml
 apps/api/src/generated
 vercel-dist
 .vercel
+.verify
+.e2e-state
+playwright-report
+test-results
