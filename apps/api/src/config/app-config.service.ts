@@ -61,9 +61,12 @@ export class AppConfigService {
   }
 
   get emailDelivery() {
-    const key = this.config.get('RESEND_API_KEY', { infer: true });
     const from = this.config.get('EMAIL_FROM', { infer: true });
-    return key && from ? { key, from } : null;
+    if (!from) return null;
+    const brevo = this.config.get('BREVO_API_KEY', { infer: true });
+    if (brevo) return { provider: 'brevo' as const, key: brevo, from };
+    const resend = this.config.get('RESEND_API_KEY', { infer: true });
+    return resend ? { provider: 'resend' as const, key: resend, from } : null;
   }
 
   get google() {

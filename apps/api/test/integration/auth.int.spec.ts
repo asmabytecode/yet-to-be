@@ -83,42 +83,51 @@ describe('auth (e2e)', () => {
   });
 
   describe('register', () => {
-    it('requires a delivered one-time code when email delivery is configured', async () => {
-      const delivery = vi
-        .spyOn(ctx.app.get(AppConfigService), 'emailDelivery', 'get')
-        .mockReturnValue({ key: 'test', from: 'test@example.com' });
-      const mail = vi
-        .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(new Response('{}', { status: 200 }));
-      try {
-        const agent = ctx.agent();
-        const token = await csrfToken(agent);
-        const body = { email: email(), displayName: 'Ada', password: PASSWORD };
-        const submit = (emailCode?: string) =>
-          agent
-            .post(`${API}/auth/register`)
-            .set('X-CSRF-Token', token)
-            .send({ ...body, emailCode });
-        await submit().expect(428);
-        await agent.get(`${API}/auth/session`).expect(401);
-        const payload = mail.mock.calls[0]?.[1]?.body;
-        if (typeof payload !== 'string') throw new Error('Expected a JSON email payload');
-        const message = JSON.parse(payload) as { text: string };
-        const code = message.text.match(/\b\d{6}\b/)?.[0];
-        expect(code).toBeDefined();
-        await submit().expect(429);
-        await submit(code === '000000' ? '000001' : '000000').expect(400);
-        const registered = await submit(code).expect(201);
-        const id = (registered.body as { user: { id: string } }).user.id;
-        expect(
-          (await ctx.db.prisma.user.findUniqueOrThrow({ where: { id } })).emailVerifiedAt,
-        ).not.toBeNull();
-        expect(await ctx.db.prisma.registrationCode.count()).toBe(0);
-      } finally {
-        mail.mockRestore();
-        delivery.mockRestore();
-      }
-    });
+    it.each(['resend', 'brevo'] as const)(
+      'requires a one-time code delivered through %s',
+      async (provider) => {
+        const delivery = vi
+          .spyOn(ctx.app.get(AppConfigService), 'emailDelivery', 'get')
+          .mockReturnValue({ provider, key: 'test', from: 'test@example.com' });
+        const mail = vi
+          .spyOn(globalThis, 'fetch')
+          .mockResolvedValue(new Response('{}', { status: 200 }));
+        try {
+          const agent = ctx.agent();
+          const token = await csrfToken(agent);
+          const body = { email: email(), displayName: 'Ada', password: PASSWORD };
+          const submit = (emailCode?: string) =>
+            agent
+              .post(`${API}/auth/register`)
+              .set('X-CSRF-Token', token)
+              .send({ ...body, emailCode });
+          await submit().expect(428);
+          await agent.get(`${API}/auth/session`).expect(401);
+          const payload = mail.mock.calls[0]?.[1]?.body;
+          if (typeof payload !== 'string') throw new Error('Expected a JSON email payload');
+          const message = JSON.parse(payload) as { text: string; textContent: string };
+          const target =
+            provider === 'brevo'
+              ? 'https://api.brevo.com/v3/smtp/email'
+              : 'https://api.resend.com/emails';
+          expect(mail.mock.calls[0]?.[0]).toBe(target);
+          const text = provider === 'brevo' ? message.textContent : message.text;
+          const code = text.match(/\b\d{6}\b/)?.[0];
+          expect(code).toBeDefined();
+          await submit().expect(429);
+          await submit(code === '000000' ? '000001' : '000000').expect(400);
+          const registered = await submit(code).expect(201);
+          const id = (registered.body as { user: { id: string } }).user.id;
+          expect(
+            (await ctx.db.prisma.user.findUniqueOrThrow({ where: { id } })).emailVerifiedAt,
+          ).not.toBeNull();
+          expect(await ctx.db.prisma.registrationCode.count()).toBe(0);
+        } finally {
+          mail.mockRestore();
+          delivery.mockRestore();
+        }
+      },
+    );
 
     it('creates an account, sets hardened cookies and never returns secrets', async () => {
       const { res, address } = await register();

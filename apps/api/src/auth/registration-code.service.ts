@@ -41,17 +41,29 @@ export class RegistrationCodeService {
     if (reserved === 0)
       throw new AppException(429, ERROR_CODES.RATE_LIMITED, 'Please wait before resending');
     try {
-      const response = await fetch('https://api.resend.com/emails', {
+      const subject = 'Підтвердження пошти YET TO BE';
+      const text = `Ваш код реєстрації: ${value}. Він діє 10 хвилин. Якщо ви не реєструвалися, проігноруйте лист.`;
+      const brevo = delivery.provider === 'brevo';
+      const endpoint = brevo
+        ? 'https://api.brevo.com/v3/smtp/email'
+        : 'https://api.resend.com/emails';
+      const headers = new Headers({ 'Content-Type': 'application/json' });
+      if (brevo) headers.set('api-key', delivery.key);
+      else headers.set('Authorization', `Bearer ${delivery.key}`);
+      const body = brevo
+        ? {
+            sender: { email: delivery.from, name: 'YET TO BE' },
+            to: [{ email }],
+            subject,
+            textContent: text,
+          }
+        : { from: delivery.from, to: [email], subject, text };
+      const response = await fetch(endpoint, {
         method: 'POST',
         redirect: 'error',
         signal: AbortSignal.timeout(8000),
-        headers: { Authorization: `Bearer ${delivery.key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: delivery.from,
-          to: [email],
-          subject: 'Підтвердження пошти YET TO BE',
-          text: `Ваш код реєстрації: ${value}. Він діє 10 хвилин. Якщо ви не реєструвалися, проігноруйте лист.`,
-        }),
+        headers,
+        body: JSON.stringify(body),
       });
       if (!response.ok) throw new Error('Mail service unavailable');
     } catch {
