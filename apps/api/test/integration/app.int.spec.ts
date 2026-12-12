@@ -26,7 +26,7 @@ describe('app (e2e)', () => {
         done();
       },
     });
-    ctx = await createTestApp([BoomController]);
+    ctx = await createTestApp([BoomController], undefined, [], { swagger: true });
   });
   afterAll(async () => {
     await ctx.close();
@@ -34,6 +34,16 @@ describe('app (e2e)', () => {
   });
 
   const server = (): never => ctx.app.getHttpServer() as never;
+
+  it('scopes the Swagger policy to its UI and serves its scripts', async () => {
+    const docs = await request(server()).get('/api/docs/').expect(200);
+    expect(docs.headers['content-security-policy']).toContain("script-src 'self'");
+    expect(docs.text).toContain('swagger-ui-init.js');
+    await request(server()).get('/api/docs/swagger-ui-init.js').expect(200);
+    const api = await request(server()).get(`${API}/health/live`).expect(200);
+    expect(api.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(api.headers['content-security-policy']).not.toContain("script-src 'self'");
+  });
 
   it('hides the framework and sets security headers', async () => {
     const res = await request(server()).get(`${API}/health/live`).expect(200);

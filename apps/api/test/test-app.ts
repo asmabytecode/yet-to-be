@@ -3,7 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { configureApp } from '../src/app.setup';
+import { configureApp, type SetupOptions } from '../src/app.setup';
 import { AppConfigService } from '../src/config/app-config.service';
 import { OAUTH_PROVIDER, type OAuthProvider } from '../src/auth/oauth/oauth-provider';
 import { createTestDatabase, type TestDatabase } from '../src/database/test-database.fixture';
@@ -23,6 +23,7 @@ export async function createTestApp(
   extraControllers: Type[] = [],
   oauthProvider?: OAuthProvider,
   overrides: [Type, unknown][] = [],
+  options?: SetupOptions,
 ): Promise<TestApp> {
   const db = await createTestDatabase();
   let builder = Test.createTestingModule({
@@ -41,7 +42,7 @@ export async function createTestApp(
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   const app = moduleRef.createNestApplication<NestExpressApplication>({ bodyParser: false });
-  configureApp(app, app.get(AppConfigService));
+  configureApp(app, app.get(AppConfigService), options);
   await app.init();
 
   return {

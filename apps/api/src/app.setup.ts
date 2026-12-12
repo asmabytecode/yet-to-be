@@ -40,16 +40,15 @@ export function configureApp(
   }
   app.use(
     helmet({
-      contentSecurityPolicy: options.swagger
-        ? false
-        : {
-            directives: {
-              defaultSrc: ["'none'"],
-              baseUri: ["'none'"],
-              formAction: ["'none'"],
-              frameAncestors: ["'none'"],
-            },
-          },
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'none'"],
+          baseUri: ["'none'"],
+          formAction: ["'none'"],
+          frameAncestors: ["'none'"],
+        },
+      },
       referrerPolicy: { policy: 'no-referrer' },
       crossOriginResourcePolicy: { policy: 'same-site' },
       strictTransportSecurity: isProd ? { maxAge: 31_536_000, includeSubDomains: true } : false,
@@ -63,10 +62,27 @@ export function configureApp(
   app.setGlobalPrefix(`${appConfig.apiPrefix}/v1`);
 
   if (options.swagger) {
+    const docsPath = `/${appConfig.apiPrefix}/docs`;
+    app.use(
+      docsPath,
+      helmet.contentSecurityPolicy({
+        directives: {
+          defaultSrc: ["'none'"],
+          baseUri: ["'none'"],
+          formAction: ["'none'"],
+          frameAncestors: ["'none'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:'],
+          connectSrc: ["'self'"],
+          upgradeInsecureRequests: null,
+        },
+      }),
+    );
     const document = SwaggerModule.createDocument(
       app,
       new DocumentBuilder().setTitle('YET TO BE API').setVersion('1').build(),
     );
-    SwaggerModule.setup(`${appConfig.apiPrefix}/docs`, app, document);
+    SwaggerModule.setup(docsPath, app, document);
   }
 }
