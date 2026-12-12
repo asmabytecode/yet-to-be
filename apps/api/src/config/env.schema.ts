@@ -68,6 +68,8 @@ export const envSchema = z
     DATA_ENCRYPTION_ACTIVE_KEY_ID: z.string().min(1),
     BLIND_INDEX_KEY: base64Key32,
 
+    RESEND_API_KEY: z.string().min(1).optional(),
+    EMAIL_FROM: z.email().optional(),
     GOOGLE_CLIENT_ID: z.string().min(1),
     GOOGLE_CLIENT_SECRET: z.string().min(1),
     GOOGLE_CALLBACK_URL: z.url(),
@@ -120,6 +122,13 @@ export const envSchema = z
     MEDIA_MAX_PIXELS: z.coerce.number().int().min(10_000).max(100_000_000).default(40_000_000),
   })
   .superRefine((env, ctx) => {
+    if (Boolean(env.RESEND_API_KEY) !== Boolean(env.EMAIL_FROM)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'Set both EMAIL_FROM and RESEND_API_KEY',
+      });
+    }
     if (!Object.hasOwn(env.DATA_ENCRYPTION_KEYS, env.DATA_ENCRYPTION_ACTIVE_KEY_ID)) {
       ctx.addIssue({
         code: 'custom',

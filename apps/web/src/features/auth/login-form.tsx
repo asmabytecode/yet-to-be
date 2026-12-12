@@ -23,6 +23,8 @@ export function LoginForm() {
   const [params] = useSearchParams();
   const [formError, setFormError] = useState<string | null>(() => {
     const code = params.get('error');
+    if (code === 'google_link_required')
+      return 'Увійдіть за паролем, потім відкрийте налаштування профілю й натисніть «Прив’язати Google».';
     if (code === 'oauth_failed') return t('auth.oauthFailed');
     if (code === 'account_blocked') return t('errors.ACCOUNT_BLOCKED');
     return null;

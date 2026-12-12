@@ -13,12 +13,14 @@ import { OAUTH_PROVIDER, type OAuthProvider } from './oauth/oauth-provider';
 import { OAuthController } from './oauth/oauth.controller';
 import { OAuthService } from './oauth/oauth.service';
 import { TokenService } from './token.service';
+import { RegistrationCodeService } from './registration-code.service';
 
 @Module({
   imports: [DatabaseModule, CryptoModule, UsersModule, IamModule],
   controllers: [AuthController, OAuthController],
   providers: [
     AuthService,
+    RegistrationCodeService,
     AuthCookies,
     TokenService,
     OAuthService,

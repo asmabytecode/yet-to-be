@@ -94,12 +94,47 @@ describe('Google sign-in (e2e, mock provider)', () => {
       provider.profile = { ...provider.profile, email: email.toUpperCase() };
 
       const { agent } = await startFlow();
-      expect((await callback(agent)).headers['location']).toBe(FAILURE);
+      expect((await callback(agent)).headers['location']).toBe(
+        `${APP}/login?error=google_link_required`,
+      );
       await agent.get(`${API}/auth/session`).expect(401);
       expect(await ctx.db.prisma.oAuthAccount.count({ where: { userId: id } })).toBe(0);
       expect(await ctx.db.prisma.session.count({ where: { userId: id } })).toBe(1);
       const user = await ctx.db.prisma.user.findUniqueOrThrow({ where: { id } });
       expect(user.emailVerifiedAt).toBeNull();
+    });
+
+    it('links a matching Google identity after authenticated password confirmation', async () => {
+      const local = await signUp(ctx, provider.profile.email);
+      await local.agent
+        .post(`${API}/auth/google/link`)
+        .set('X-CSRF-Token', local.csrf)
+        .send({ password: 'wrong-password' })
+        .expect(400);
+      await local.agent
+        .post(`${API}/auth/google/link`)
+        .set('X-CSRF-Token', local.csrf)
+        .send({ password: 'correct horse battery staple' })
+        .expect(201);
+      expect((await callback(local.agent)).headers['location']).toBe(`${APP}/settings`);
+      const { agent } = await startFlow();
+      expect((await callback(agent)).headers['location']).toBe(`${APP}/`);
+      await agent.get(`${API}/auth/session`).expect(200);
+    });
+
+    it('does not link a different Google email even after password confirmation', async () => {
+      const local = await signUp(ctx, 'different-local@example.com');
+      await local.agent
+        .post(`${API}/auth/google/link`)
+        .set('X-CSRF-Token', local.csrf)
+        .send({ password: 'correct horse battery staple' })
+        .expect(201);
+      expect((await callback(local.agent)).headers['location']).toBe(FAILURE);
+      expect(
+        await ctx.db.prisma.oAuthAccount.count({
+          where: { providerAccountId: provider.profile.subject },
+        }),
+      ).toBe(0);
     });
 
     it('refuses an unverified provider email and creates nothing', async () => {

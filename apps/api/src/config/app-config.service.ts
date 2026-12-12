@@ -60,6 +60,12 @@ export class AppConfigService {
     };
   }
 
+  get emailDelivery() {
+    const key = this.config.get('RESEND_API_KEY', { infer: true });
+    const from = this.config.get('EMAIL_FROM', { infer: true });
+    return key && from ? { key, from } : null;
+  }
+
   get google() {
     return {
       clientId: this.config.get('GOOGLE_CLIENT_ID', { infer: true }),

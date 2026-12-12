@@ -14,6 +14,8 @@ export const ERROR_CODES = {
   AUTH_LOCKED: 'AUTH_LOCKED',
   AUTH_SESSION_EXPIRED: 'AUTH_SESSION_EXPIRED',
   AUTH_EMAIL_TAKEN: 'AUTH_EMAIL_TAKEN',
+  EMAIL_CODE_SENT: 'EMAIL_CODE_SENT',
+  EMAIL_CODE_INVALID: 'EMAIL_CODE_INVALID',
   AUTH_WEAK_PASSWORD: 'AUTH_WEAK_PASSWORD',
   CSRF_INVALID: 'CSRF_INVALID',
   CONFLICT: 'CONFLICT',
@@ -90,6 +92,10 @@ export const registerSchema = z
     password: passwordSchema,
     displayName: displayNameSchema,
     cityId: z.uuid().optional(),
+    emailCode: z
+      .string()
+      .regex(/^\d{6}$/)
+      .optional(),
   })
   .refine((value) => value.password.trim().toLowerCase() !== value.email.trim().toLowerCase(), {
     path: ['password'],

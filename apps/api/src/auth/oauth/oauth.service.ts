@@ -5,6 +5,7 @@ import { UniqueConstraintError } from '../../database/errors';
 import { AuditLogRepository } from '../../database/repositories/audit-log.repository';
 import { OAuthAccountsRepository } from '../../database/repositories/oauth-accounts.repository';
 import { UsersRepository } from '../../database/repositories/users.repository';
+import { SessionsRepository } from '../../database/repositories/sessions.repository';
 import { HashingService } from '../../infra/crypto/hashing.service';
 import { UsersService } from '../../users/users.service';
 import { AUDIT } from '../audit-actions';
@@ -16,6 +17,12 @@ import {
   type OAuthProvider,
   type OAuthTransaction,
 } from './oauth-provider';
+
+export class GoogleLinkRequired extends OAuthError {
+  constructor() {
+    super('Explicit linking required');
+  }
+}
 
 export interface OAuthCallbackQuery {
   code?: unknown;
@@ -48,6 +55,7 @@ export class OAuthService {
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(UsersService) private readonly usersService: UsersService,
     @Inject(UsersRepository) private readonly users: UsersRepository,
+    @Inject(SessionsRepository) private readonly sessions: SessionsRepository,
     @Inject(OAuthAccountsRepository) private readonly accounts: OAuthAccountsRepository,
     @Inject(AuditLogRepository) private readonly audit: AuditLogRepository,
     @Inject(HashingService) private readonly hashing: HashingService,
@@ -72,6 +80,31 @@ export class OAuthService {
     if (!this.hashing.safeEqual(state, transaction.state)) throw new OAuthError('State mismatch');
 
     const profile = await this.provider.handleCallback(code, transaction);
+    if (transaction.link) {
+      const { sessionId, userId, expiresAt } = transaction.link;
+      const session = await this.sessions.findActiveById(sessionId, new Date());
+      const user = await this.users.findById(userId);
+      if (
+        Date.now() >= expiresAt ||
+        session?.userId !== userId ||
+        !user ||
+        user.status !== 'active' ||
+        !profile.emailVerified ||
+        user.emailBlindIndex !== this.hashing.blindIndex(profile.email)
+      )
+        throw new OAuthError('Account linking could not be verified');
+      const linked = await this.accounts.findByProviderAccount(profile.provider, profile.subject);
+      if (linked && linked.userId !== userId) throw new OAuthError('Account already linked');
+      if (!linked) {
+        await this.accounts.link({
+          userId,
+          provider: profile.provider,
+          providerAccountId: profile.subject,
+        });
+        await this.record(AUDIT.OAUTH_LINKED, userId, ctx, { provider: profile.provider });
+      }
+      await this.users.markEmailVerified(userId, new Date());
+    }
     const result = await this.signIn(profile, ctx);
     return { result, returnTo: safeReturnTo(transaction.returnTo) };
   }
@@ -88,7 +121,7 @@ export class OAuthService {
     if (!profile.emailVerified) throw new OAuthError('Provider email is not verified');
 
     const existing = await this.users.findByEmailBlindIndex(this.hashing.blindIndex(profile.email));
-    if (existing !== null) throw new OAuthError('Account already exists');
+    if (existing !== null) throw new GoogleLinkRequired();
 
     const input = this.usersService.buildNewUser(
       profile.email,

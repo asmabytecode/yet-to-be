@@ -11,6 +11,7 @@ const transactionSchema = z.object({
   nonce: z.string().min(1),
   codeVerifier: z.string().min(1),
   returnTo: z.string(),
+  link: z.object({ sessionId: z.string(), userId: z.string(), expiresAt: z.number() }).optional(),
 });
 
 export interface SessionTokens {

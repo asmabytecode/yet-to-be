@@ -1,13 +1,16 @@
-import { Controller, Get, Inject, Logger, Query, Req, Res } from '@nestjs/common';
-import { ERROR_CODES } from '@yet-to-be/shared';
+import { Body, Controller, Get, Inject, Logger, Post, Query, Req, Res } from '@nestjs/common';
+import { ERROR_CODES, stepUpSchema, type StepUpInput } from '@yet-to-be/shared';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AppException } from '../../common/app-exception';
-import { Public } from '../../common/decorators';
+import { CurrentUser, Public } from '../../common/decorators';
+import type { AuthUser } from '../../common/request-context';
+import { ZodValidationPipe } from '../../common/zod-validation.pipe';
+import { MfaService } from '../../modules/iam';
 import { clientContext } from '../../common/request-context';
 import { AppConfigService } from '../../config/app-config.service';
 import { AuthCookies } from '../auth-cookies';
-import { OAuthService } from './oauth.service';
+import { GoogleLinkRequired, OAuthService } from './oauth.service';
 
 const OAUTH_LIMIT = { default: { limit: 20, ttl: 60_000 } };
 const FAILURE_PATH = '/login?error=oauth_failed';
@@ -22,6 +25,7 @@ export class OAuthController {
 
   constructor(
     @Inject(OAuthService) private readonly oauth: OAuthService,
+    @Inject(MfaService) private readonly mfa: MfaService,
     @Inject(AuthCookies) private readonly cookies: AuthCookies,
     @Inject(AppConfigService) private readonly config: Pick<AppConfigService, 'app' | 'google'>,
   ) {}
@@ -58,7 +62,9 @@ export class OAuthController {
         `Google sign-in failed: ${error instanceof Error ? error.message : 'unknown'}`,
       );
       const blocked = error instanceof AppException && error.code === ERROR_CODES.ACCOUNT_BLOCKED;
-      res.redirect(302, this.absolute(blocked ? BLOCKED_PATH : FAILURE_PATH));
+      const path =
+        error instanceof GoogleLinkRequired ? '/login?error=google_link_required' : FAILURE_PATH;
+      res.redirect(302, this.absolute(blocked ? BLOCKED_PATH : path));
     }
   }
 
@@ -89,6 +95,25 @@ export class OAuthController {
           '</form></body></html>',
         ].join(''),
       );
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('link')
+  async link(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(stepUpSchema)) input: StepUpInput,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ url: string }> {
+    await this.mfa.stepUpWithPassword(user.id, user.sessionId, input.password, req.ip ?? null);
+    const { url, transaction } = this.oauth.start('/settings');
+    transaction.link = {
+      userId: user.id,
+      sessionId: user.sessionId,
+      expiresAt: Date.now() + 600_000,
+    };
+    this.cookies.setOAuthTransaction(res, transaction);
+    return { url };
   }
 
   private absolute(path: string): string {

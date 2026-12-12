@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { RegistrationCodeService } from './registration-code.service';
 import { Inject, Injectable } from '@nestjs/common';
 import { ERROR_CODES, type LoginInput, type RegisterInput, type UserDto } from '@yet-to-be/shared';
 import { AppException } from '../common/app-exception';
@@ -38,6 +39,7 @@ export class AuthService {
 
   constructor(
     @Inject(UsersRepository) private readonly users: UsersRepository,
+    @Inject(RegistrationCodeService) private readonly registrationCodes: RegistrationCodeService,
     @Inject(SessionsRepository) private readonly sessions: SessionsRepository,
     @Inject(AuditLogRepository) private readonly audit: AuditLogRepository,
     @Inject(PasswordService) private readonly passwords: PasswordService,
@@ -62,13 +64,19 @@ export class AuthService {
       ]);
     }
 
+    const verifiedAt = await this.registrationCodes.confirm(input.email, input.emailCode);
     const passwordHash = await this.passwords.hash(input.password);
     const { refreshToken, session: sessionInput } = this.prepareSession(ctx, now);
 
     try {
       const { user, session } = await this.users.createWithSession(
         {
-          ...this.usersService.buildNewUser(input.email, input.displayName, passwordHash),
+          ...this.usersService.buildNewUser(
+            input.email,
+            input.displayName,
+            passwordHash,
+            verifiedAt,
+          ),
           ...(input.cityId === undefined ? {} : { cityId: input.cityId }),
         },
         sessionInput,

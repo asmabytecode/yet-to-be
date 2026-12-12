@@ -3,6 +3,7 @@ export interface OAuthTransaction {
   nonce: string;
   codeVerifier: string;
   returnTo: string;
+  link?: { sessionId: string; userId: string; expiresAt: number } | undefined;
 }
 
 export interface OAuthProfile {

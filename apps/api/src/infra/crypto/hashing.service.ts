@@ -18,6 +18,10 @@ export class HashingService {
     return this.hmac('blind', this.normalize(value));
   }
 
+  registrationCodeHash(emailKey: string, code: string): string {
+    return this.hmac('registration-code', emailKey + ':' + code);
+  }
+
   ipHash(ip: string): string {
     return this.hmac('ip', ip.trim());
   }
