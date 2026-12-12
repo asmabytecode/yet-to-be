@@ -87,21 +87,19 @@ describe('Google sign-in (e2e, mock provider)', () => {
       expect(await ctx.db.prisma.user.count()).toBe(before);
     });
 
-    it('links Google to an existing user with the same verified email', async () => {
+    it('rejects a matching email without linking the local account or issuing a session', async () => {
       const email = `existing${Math.random().toString(36).slice(2)}@example.com`;
-      await signUp(ctx, email);
+      const local = await signUp(ctx, email);
+      const id = (local.res.body as { user: { id: string } }).user.id;
       provider.profile = { ...provider.profile, email: email.toUpperCase() };
 
       const { agent } = await startFlow();
-      expect((await callback(agent)).headers['location']).toBe(`${APP}/`);
-
-      const session = await agent.get(`${API}/auth/session`).expect(200);
-      expect((session.body as { user: { providers: string[] } }).user.providers).toEqual([
-        'password',
-        'google',
-      ]);
-      const actions = (await ctx.db.prisma.auditLog.findMany()).map((a) => a.action);
-      expect(actions).toContain('auth.oauth_linked');
+      expect((await callback(agent)).headers['location']).toBe(FAILURE);
+      await agent.get(`${API}/auth/session`).expect(401);
+      expect(await ctx.db.prisma.oAuthAccount.count({ where: { userId: id } })).toBe(0);
+      expect(await ctx.db.prisma.session.count({ where: { userId: id } })).toBe(1);
+      const user = await ctx.db.prisma.user.findUniqueOrThrow({ where: { id } });
+      expect(user.emailVerifiedAt).toBeNull();
     });
 
     it('refuses an unverified provider email and creates nothing', async () => {

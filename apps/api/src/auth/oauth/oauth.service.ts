@@ -88,23 +88,7 @@ export class OAuthService {
     if (!profile.emailVerified) throw new OAuthError('Provider email is not verified');
 
     const existing = await this.users.findByEmailBlindIndex(this.hashing.blindIndex(profile.email));
-    if (existing !== null) {
-      try {
-        await this.accounts.link({
-          userId: existing.id,
-          provider: profile.provider,
-          providerAccountId: profile.subject,
-        });
-      } catch (error) {
-        if (error instanceof UniqueConstraintError)
-          throw new OAuthError('Account is already linked');
-        throw error;
-      }
-      if (existing.emailVerifiedAt === null) await this.users.markEmailVerified(existing.id, now);
-      await this.users.touchLastLogin(existing.id, now);
-      await this.record(AUDIT.OAUTH_LINKED, existing.id, ctx, { provider: profile.provider });
-      return this.auth.startSession(existing, ctx, now);
-    }
+    if (existing !== null) throw new OAuthError('Account already exists');
 
     const input = this.usersService.buildNewUser(
       profile.email,

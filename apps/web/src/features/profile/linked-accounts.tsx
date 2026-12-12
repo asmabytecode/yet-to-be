@@ -5,7 +5,6 @@ import { errorMessage } from '../../shared/api/errors';
 import { SESSION_KEY } from '../../shared/api/query-client';
 import { Button } from '../../shared/ui/button';
 import { useToast } from '../../shared/ui/toast';
-import { GoogleButton } from '../auth/google-button';
 import { profileApi } from './api';
 
 export function LinkedAccounts({ user }: { user: UserDto }) {
@@ -44,9 +43,7 @@ export function LinkedAccounts({ user }: { user: UserDto }) {
             {t('profile.unlinkGoogle')}
           </Button>
         </>
-      ) : (
-        <GoogleButton returnTo="/settings" label={t('profile.linkGoogle')} />
-      )}
+      ) : null}
     </div>
   );
 }
